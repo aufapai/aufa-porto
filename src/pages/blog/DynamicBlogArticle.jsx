@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { blogStore } from '../../utils/adminStore';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import WordDocumentShell from '../../components/xp/WordDocumentShell';
 import XpWindow from '../../components/xp/XpWindow';
 
@@ -123,6 +124,29 @@ const DynamicBlogArticle = () => {
       active = false;
     };
   }, [slug]);
+
+  usePageMeta({
+    title: blog?.title || 'Blog Article',
+    description:
+      blog?.excerpt ||
+      'Catatan lapangan tentang B2B business development, CRM, SQL, ERP workflow, digital marketing, dan brand design oleh Aufa Rafii Hadibrata.',
+    path: `/blog/${blog?.slug || slug}`,
+    image: blog?.coverImage || blog?.cover_image || '/images/aufa-batik-laptop.jpg',
+    type: 'article',
+    jsonLd: blog
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: blog.title,
+          description: blog.excerpt,
+          articleSection: blog.category || 'Business & Systems',
+          author: { '@id': 'https://aufarafii.id/#person' },
+          publisher: { '@id': 'https://aufarafii.id/#person' },
+          image: blog.coverImage || blog.cover_image || 'https://aufarafii.id/images/aufa-batik-laptop.jpg',
+          url: `https://aufarafii.id/blog/${blog.slug || slug}`,
+        }
+      : null,
+  });
 
   if (loading) {
     return (

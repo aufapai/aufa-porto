@@ -1,63 +1,32 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { adminAuth, blogStore, cvStore, aboutStore, trafficStore, messageStore, portfolioStore, mediaStore } from '../utils/adminStore';
+import XpWelcomeScreen from '../components/xp/XpWelcomeScreen';
 
-// ─── LOGIN SCREEN ───────────────────────────────────
+// ─── WINDOWS XP ADMIN LOGIN SCREEN ──────────────────
 const LoginScreen = ({ onLogin }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showPass, setShowPass] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleAdminSubmit = async (email, password) => {
     setLoading(true);
     setError('');
     const result = await adminAuth.login(email, password);
+    setLoading(false);
     if (result.success) {
       onLogin();
-    } else {
-      setError(result.error);
+      return true;
     }
-    setLoading(false);
+    setError(result.error || 'Email atau password salah');
+    return false;
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0a0a1a] relative overflow-hidden">
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-violet-600/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-600/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
-      </div>
-      <div className="relative z-10 w-full max-w-md px-6">
-        <div className="bg-white/[0.03] backdrop-blur-2xl rounded-3xl border border-white/[0.08] p-8 shadow-2xl">
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
-              <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-            </div>
-            <h1 className="text-2xl font-bold text-white mb-1">Admin Panel</h1>
-            <p className="text-sm text-white/40">Masuk untuk mengelola portfolio</p>
-          </div>
-          {error && <div className="mb-6 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">{error}</div>}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Email</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 focus:bg-white/[0.06] transition-all" placeholder="admin@email.com" required />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Password</label>
-              <div className="relative">
-                <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 focus:bg-white/[0.06] transition-all pr-12" placeholder="••••••••" required />
-                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">{showPass ? '🙈' : '👁️'}</button>
-              </div>
-            </div>
-            <button type="submit" disabled={loading} className="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-semibold hover:from-violet-500 hover:to-cyan-500 transition-all duration-300 shadow-lg shadow-violet-500/25 disabled:opacity-50">
-              {loading ? <span className="flex items-center justify-center gap-2"><svg className="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>Connecting...</span> : 'Sign In'}
-            </button>
-          </form>
-          <p className="text-center text-white/20 text-xs mt-6">🔐 Synced dengan MySQL Database</p>
-        </div>
-      </div>
-    </div>
+    <XpWelcomeScreen
+      mode="admin"
+      onAdminSubmit={handleAdminSubmit}
+      error={error}
+      loading={loading}
+    />
   );
 };
 

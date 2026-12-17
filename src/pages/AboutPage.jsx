@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { aboutStore, LINKEDIN_ABOUT_DATA } from '../utils/adminStore';
+import { usePageMeta } from '../hooks/usePageMeta';
 import XpWindow from '../components/xp/XpWindow';
 
 const FALLBACK_DATA = LINKEDIN_ABOUT_DATA;
@@ -28,6 +29,21 @@ const AboutPage = () => {
   }, []);
 
   const data = aboutData || FALLBACK_DATA;
+
+  usePageMeta({
+    title: 'About & CV - B2B Business Development, CRM, SQL & Brand Design',
+    description:
+      'CV lengkap Aufa Rafii Hadibrata (IPB University BBA GPA 3.35/4.00): B2B Business Development Supervisor @ HOTs Trading, CRM, SQL, Google Apps Script, ERP Workflow, Digital Marketing, HR Consulting & Brand Design.',
+    path: '/about',
+    image: '/images/aufa-batik-laptop.jpg',
+    type: 'profile',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      mainEntity: { '@id': 'https://aufarafii.id/#person' },
+      url: 'https://aufarafii.id/about',
+    },
+  });
   const order =
     Array.isArray(data.section_order) && data.section_order.length > 0
       ? data.section_order

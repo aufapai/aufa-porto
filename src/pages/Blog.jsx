@@ -3,9 +3,16 @@ import { Link } from 'react-router-dom';
 import { animate, stagger } from 'animejs';
 import { blogStore } from '../utils/adminStore';
 import { useAnimeScope } from '../hooks/useAnimeScope';
+import { usePageMeta } from '../hooks/usePageMeta';
 import XpWindow from '../components/xp/XpWindow';
 
 const Blog = () => {
+  usePageMeta({
+    title: 'Blog & Field Notes - Business Systems, B2B & Digital Marketing',
+    description:
+      'Artikel dan studi kasus nyata dari Aufa Rafii Hadibrata seputar B2B business development, CRM, SQL, Google Apps Script, otomasi SOP, dan pemasaran digital.',
+    path: '/blog',
+  });
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { portfolioStore } from '../../utils/adminStore';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import XpWindow from './XpWindow';
 
 const CategoryExplorerPage = ({
@@ -33,6 +34,12 @@ const CategoryExplorerPage = ({
       active = false;
     };
   }, [categorySlug]);
+
+  usePageMeta({
+    title: `${heading} Portfolio`,
+    description: `${description} Karya & studi kasus oleh Aufa Rafii Hadibrata (Bogor & Jakarta, Indonesia).`,
+    path: `/${categorySlug}`,
+  });
 
   const totalPages = Math.max(1, Math.ceil(projects.length / itemsPerPage));
   const currentProjects = projects.slice((page - 1) * itemsPerPage, page * itemsPerPage);

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import XpWelcomeScreen from './components/xp/XpWelcomeScreen';
 import Home from './pages/Home';
 import Blog from './pages/Blog';
 import Streetwear from './pages/Streetwear';
@@ -25,11 +26,25 @@ const AppContent = () => {
   // Track page views for analytics
   useTrafficTracker();
   
-  // Hide navbar on admin panel
-  const isAdminRoute = location.pathname.startsWith('/z8admin');
+  // Hide navbar on admin panel (/z8admin or /admin)
+  const isAdminRoute =
+    location.pathname.startsWith('/z8admin') || location.pathname.startsWith('/admin');
+
+  const [hasEntered, setHasEntered] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return sessionStorage.getItem('aufa_os_entered') === '1';
+  });
+
+  const handleVisitorEnter = () => {
+    sessionStorage.setItem('aufa_os_entered', '1');
+    setHasEntered(true);
+  };
 
   return (
     <div className={`${isAdminRoute ? 'bg-slate-950 text-white' : 'aero-desktop text-ink'} min-h-screen flex flex-col`}>
+      {!isAdminRoute && !hasEntered && (
+        <XpWelcomeScreen mode="visitor" onEnter={handleVisitorEnter} />
+      )}
       {!isAdminRoute && <Navbar />}
       <div className="flex-1">
         <Routes>
@@ -47,8 +62,9 @@ const AppContent = () => {
           <Route path="/ui-ux" element={<UiUx />} />
           {/* Hidden Easter Egg Route - Not indexed by Google */}
           <Route path="/x9k2m7p4q1s8" element={<X9k2m7p4q1s8 />} />
-          {/* Secret Admin Panel - Not indexed by Google */}
+          {/* Admin Panel Routes (Windows XP Login -> Neon Postgres CMS) */}
           <Route path="/z8admin" element={<AdminPanel />} />
+          <Route path="/admin" element={<AdminPanel />} />
         </Routes>
       </div>
       {!isAdminRoute && <Footer />}

@@ -240,10 +240,10 @@ export async function ensureDatabaseReady(sql, { resetAdminPassword = false } = 
     INSERT INTO about_profile (id, name, headline, bio, availability_status)
     VALUES (
       1,
-      'Aufa Rafii'' Hadibrata',
-      'Business Development | Business Growth Consultant | Digital Systems & Visual Brand',
-      'Lulusan Bisnis IPB University dengan pengalaman langsung di business development, digital marketing, visual branding, dan optimasi alur kerja operasional untuk UMKM hingga perusahaan berkembang.',
-      'Open for Business Development, Growth & Systems Consulting'
+      'Aufa Rafii Hadibrata',
+      'Business Development Supervisor, B2B @ HOTs Trading | Systems & Operations (CRM, SQL, ERP, Apps Script) | Digital Marketing & Brand Design',
+      'Business Administration graduate (IPB University, GPA 3.35/4.00) with hands-on experience in B2B business development, digital marketing, and brand design. Strongest at turning messy commercial processes into structured systems: market mapping, CRM and pipeline structure, SOPs, and ERP-style workflow logic, backed by working SQL and Google Apps Script.',
+      'Open for B2B Business Development, Operations Systems & Brand Consulting'
     )
     ON CONFLICT (id) DO NOTHING
   `;

@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { animate, onScroll } from 'animejs';
 import { portfolioStore } from '../utils/adminStore';
 import { useAnimeScope } from '../hooks/useAnimeScope';
+import { usePageMeta } from '../hooks/usePageMeta';
 import XpWindow from '../components/xp/XpWindow';
 
 const renderDescription = (text) => {
@@ -120,6 +121,36 @@ const ProjectDetail = () => {
       }),
     });
   }, [loading, project]);
+
+  const projectTitle = project?.title || 'Portfolio Case Study';
+  const projectDesc = (project?.summary || project?.description || '')
+    .replace(/[#*_`>-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+
+  usePageMeta({
+    title: projectTitle,
+    description:
+      projectDesc ||
+      'Studi kasus B2B Business Development, Systems & Operations (CRM, SQL, ERP), Digital Marketing, dan Brand Design oleh Aufa Rafii Hadibrata.',
+    path: `/portfolio/${project?.slug || id}`,
+    image: project?.cover_image || project?.image_url || '/images/aufa-batik-laptop.jpg',
+    type: 'article',
+    jsonLd: project
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: project.title,
+          description: projectDesc,
+          genre: project.category,
+          keywords: Array.isArray(project.tools) ? project.tools.join(', ') : project.category,
+          image: project.cover_image || project.image_url || 'https://aufarafii.id/images/aufa-batik-laptop.jpg',
+          author: { '@id': 'https://aufarafii.id/#person' },
+          url: `https://aufarafii.id/portfolio/${project.slug || id}`,
+        }
+      : null,
+  });
 
   if (loading) {
     return (
