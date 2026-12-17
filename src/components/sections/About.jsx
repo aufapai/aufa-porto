@@ -1,122 +1,278 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { aboutStore } from '../../utils/adminStore';
+import XpWindow from '../xp/XpWindow';
+
+const TABS = [
+  { id: 'overview', label: 'Ringkasan & Kekuatan' },
+  { id: 'experience', label: 'Pengalaman Kerja' },
+  { id: 'education', label: 'Pendidikan & Pencapaian' },
+  { id: 'skills', label: 'Tools & Keahlian' },
+];
 
 const About = () => {
-    const [aboutData, setAboutData] = useState({ name: 'Aufa Rafii Hadibrata', bio: '', skills: [] });
-    const [loading, setLoading] = useState(true);
+  const [aboutData, setAboutData] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const load = async () => {
-            const data = await aboutStore.get();
-            if (data && data.name) {
-                setAboutData(data);
-            } else {
-                setAboutData({
-                    name: 'Aufa Rafii Hadibrata',
-                    bio: 'Hi, I’m Aufa Rafii Hadibrata, a business graduate from IPB University with a strong interest in graphic design, brand development, and digital marketing. I started my journey in design and branding out of curiosity and passion, which eventually led me to explore streetwear, content strategy, and business development.',
-                    skills: ['Strategic Planning', 'Content Management', 'Facebook for Business', 'Digital Marketing', 'Graphic Design', 'Brand Development', 'Performance Marketing']
-                });
-            }
-            setLoading(false);
-        };
-        load();
-    }, []);
+  useEffect(() => {
+    aboutStore
+      .get()
+      .then((data) => setAboutData(data))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
 
-    return (
-        <section id="about" className="py-24 bg-dark-bg relative overflow-hidden">
-            <div className="absolute top-1/2 right-0 w-96 h-96 bg-primary-500/10 rounded-full mix-blend-screen filter blur-[100px]" />
+  const experiences = aboutData?.experience || [];
+  const educations = aboutData?.education || [];
+  const achievements = aboutData?.achievements || [];
+  const customSkills = aboutData?.custom_skills || [];
+  const coreSkills = aboutData?.skills || [];
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-                    <div className="relative">
-                        <div className="absolute inset-0 bg-gradient-to-tr from-primary-600 to-secondary-600 rounded-2xl transform rotate-3 opacity-20 blur-lg"></div>
-                        <div className="relative bg-dark-card rounded-2xl p-2 border border-white/5 hover:border-primary-500/30 transition-colors overflow-hidden group">
-                            <div className="aspect-[3/4] overflow-hidden rounded-xl">
-                                <img
-                                    src="/images/about-portrait.png"
-                                    alt={aboutData.name}
-                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
-                            </div>
-                        </div>
-                    </div>
+  return (
+    <section id="about" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <XpWindow
+          title="About_Aufa.exe - Personal Profile & Track Record"
+          subtitle="C:\Users\Aufa\Documents\Profile"
+          menuItems={['Profile', 'Experience', 'Education', 'Skills']}
+          statusLeft="Data disinkronkan dari Neon Postgres CMS"
+          statusRight="IPB University | Bogor"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left Classic XP Task Sidebar */}
+            <aside className="lg:col-span-4 p-5 sm:p-6 bg-elevated border-b lg:border-b-0 lg:border-r border-line space-y-5">
+              <div className="overflow-hidden rounded-md border-2 border-line bg-surface">
+                <img
+                  src="/images/aufa-casual-portrait.jpg"
+                  alt={aboutData?.name || 'Aufa Rafii Hadibrata'}
+                  className="w-full aspect-[4/3] object-cover object-top"
+                />
+              </div>
 
-                    <div>
-                        <h2 className="text-3xl md:text-4xl font-display font-bold text-white mb-6">
-                            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-secondary-400">Me</span>
-                        </h2>
-                        {!loading && (
-                            <p className="text-dark-muted text-lg mb-8 whitespace-pre-wrap">
-                                {aboutData.bio}
-                            </p>
-                        )}
+              <div className="space-y-1">
+                <h2 className="font-display font-extrabold text-xl text-ink">
+                  {aboutData?.name || "Aufa Rafii' Hadibrata"}
+                </h2>
+                <p className="text-xs font-semibold text-accent">
+                  {aboutData?.headline || aboutData?.title || 'Business Development & Growth Consultant'}
+                </p>
+              </div>
 
-                        <div className="mb-8 items-center gap-4 flex flex-wrap">
-                            <Link to="/about" className="text-primary-400 font-bold hover:text-primary-300 transition-colors flex items-center">
-                                Read Full Bio <span className="ml-2">→</span>
-                            </Link>
-                            {aboutData.social?.email && (
-                                <a href={`mailto:${aboutData.social.email}`} className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
-                                    <span>✉️</span> Email Me
-                                </a>
-                            )}
-                        </div>
-
-                        <div className="space-y-8">
-                            {!loading && aboutData.skills && aboutData.skills.length > 0 && (
-                                <div>
-                                    <h3 className="text-xl font-display font-bold text-white mb-4">Skills & Interests</h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {aboutData.skills.map((skill) => (
-                                            <span key={skill} className="px-3 py-1 bg-dark-bg border border-white/10 rounded-full text-sm text-primary-400">
-                                                {skill}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            <div>
-                                <h3 className="text-xl font-display font-bold text-white mb-4">Experience</h3>
-                                <ul className="space-y-4">
-                                    <li className="relative pl-6 border-l border-white/10">
-                                        <div className="absolute -left-1.5 top-1.5 w-3 h-3 bg-primary-500 rounded-full"></div>
-                                        <h4 className="text-white font-medium">Digital Strategist - PT Bayarkilat Apps Indonesia</h4>
-                                        <span className="text-sm text-dark-muted">June 2025 - Present</span>
-                                    </li>
-                                    <li className="relative pl-6 border-l border-white/10">
-                                        <div className="absolute -left-1.5 top-1.5 w-3 h-3 bg-secondary-500 rounded-full"></div>
-                                        <h4 className="text-white font-medium">Business Development Manager - Loekis.in</h4>
-                                        <span className="text-sm text-dark-muted">June 2021 - Present</span>
-                                    </li>
-                                    <li className="relative pl-6 border-l border-white/10">
-                                        <div className="absolute -left-1.5 top-1.5 w-3 h-3 bg-primary-500 rounded-full"></div>
-                                        <h4 className="text-white font-medium">Business Owner - Zero Cost Shop</h4>
-                                        <span className="text-sm text-dark-muted">Oct 2016 - June 2025</span>
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <div>
-                                <h3 className="text-xl font-display font-bold text-white mb-4">Education</h3>
-                                <ul className="space-y-4">
-                                    <li className="flex flex-col">
-                                        <span className="text-white font-medium">Institut Pertanian Bogor (IPB)</span>
-                                        <span className="text-sm text-dark-muted">Bachelor of Business Administration (2018 - 2025)</span>
-                                    </li>
-                                    <li className="flex flex-col">
-                                        <span className="text-white font-medium">SMK TARUNA TERPADU 1</span>
-                                        <span className="text-sm text-dark-muted">Multimedia (2016 - 2018)</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+              <div className="p-3.5 rounded border border-line bg-surface space-y-2 text-xs">
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted">Domisili</span>
+                  <span className="font-semibold text-ink text-right">
+                    {aboutData?.details?.location || 'Bogor / Jakarta, ID'}
+                  </span>
                 </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted">Email</span>
+                  <a
+                    href={`mailto:${aboutData?.social?.email || 'aufatea1@gmail.com'}`}
+                    className="font-semibold text-accent hover:underline truncate"
+                  >
+                    {aboutData?.social?.email || 'aufatea1@gmail.com'}
+                  </a>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted">Website</span>
+                  <span className="font-semibold text-ink">aufarafii.id</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to="/about"
+                  className="aero-btn min-h-[40px] flex-1 inline-flex items-center justify-center px-4 py-2 text-xs font-bold"
+                >
+                  Buka Halaman CV Penuh
+                </Link>
+                <a
+                  href={aboutData?.social?.linkedin || 'https://www.linkedin.com/in/aufa-hadibrata/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="aero-btn-secondary min-h-[40px] inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold"
+                >
+                  LinkedIn
+                </a>
+              </div>
+            </aside>
+
+            {/* Right Clean Readable Paper Pane with Functional Tabs */}
+            <div className="lg:col-span-8 p-5 sm:p-8 bg-surface space-y-6">
+              {/* Tab Strip */}
+              <div
+                className="flex flex-wrap gap-1.5 border-b border-line pb-3"
+                role="tablist"
+                aria-label="Bagian Profil Aufa"
+              >
+                {TABS.map((tab) => {
+                  const selected = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`min-h-[40px] px-3.5 py-2 rounded-t text-xs font-bold border transition-colors ${
+                        selected
+                          ? 'bg-accent text-accent-ink border-accent'
+                          : 'bg-elevated text-muted border-line hover:text-ink'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {loading ? (
+                <p className="font-mono text-sm text-muted py-8">Memuat data profil dari database...</p>
+              ) : (
+                <>
+                  {activeTab === 'overview' && (
+                    <div className="space-y-5">
+                      <div className="space-y-3 text-sm sm:text-base text-ink leading-relaxed whitespace-pre-line">
+                        {aboutData?.bio ||
+                          'Lulusan Bisnis IPB University dengan fokus pada pengembangan bisnis, optimasi proses operasional, pemasaran digital, dan identitas visual.'}
+                      </div>
+
+                      {coreSkills.length > 0 && (
+                        <div className="pt-4 border-t border-line space-y-2.5">
+                          <h3 className="font-mono text-xs uppercase text-muted font-semibold">
+                            Fokus &amp; Kompetensi Utama
+                          </h3>
+                          <div className="flex flex-wrap gap-2">
+                            {coreSkills.map((skill) => (
+                              <span
+                                key={skill}
+                                className="px-3 py-1.5 rounded bg-elevated border border-line text-xs font-semibold text-ink"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {activeTab === 'experience' && (
+                    <div className="space-y-4">
+                      {experiences.slice(0, 6).map((exp, idx) => (
+                        <div
+                          key={`${exp.company}-${idx}`}
+                          className="p-4 rounded border border-line bg-elevated/60 space-y-2"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                            <div>
+                              <h3 className="font-bold text-base text-ink">{exp.role}</h3>
+                              <p className="text-xs font-semibold text-accent">{exp.company}</p>
+                            </div>
+                            <span className="font-mono text-xs text-muted shrink-0">
+                              {exp.period}
+                            </span>
+                          </div>
+                          {Array.isArray(exp.details) && exp.details.length > 0 && (
+                            <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-muted leading-relaxed">
+                              {exp.details.slice(0, 3).map((d, i) => (
+                                <li key={i}>{d}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeTab === 'education' && (
+                    <div className="space-y-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {educations.map((edu, idx) => (
+                          <div
+                            key={`${edu.school}-${idx}`}
+                            className="p-4 rounded border border-line bg-elevated/70 space-y-1"
+                          >
+                            <div className="font-mono text-xs text-accent font-semibold">
+                              {edu.period}
+                            </div>
+                            <div className="font-bold text-sm text-ink">{edu.school}</div>
+                            <div className="text-xs text-muted">{edu.degree}</div>
+                            {edu.major && <div className="text-xs text-muted">{edu.major}</div>}
+                          </div>
+                        ))}
+                      </div>
+
+                      {achievements.length > 0 && (
+                        <div className="space-y-2.5">
+                          <h3 className="font-mono text-xs uppercase text-muted font-semibold">
+                            Pencapaian Terverifikasi
+                          </h3>
+                          <ul className="space-y-2">
+                            {achievements.map((item, i) => (
+                              <li
+                                key={i}
+                                className="p-3 rounded border border-line bg-elevated/50 text-sm text-ink"
+                              >
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {activeTab === 'skills' && (
+                    <div className="space-y-5">
+                      {customSkills.length > 0 ? (
+                        customSkills.map((group) => (
+                          <div key={group.category} className="space-y-2">
+                            <h3 className="font-mono text-xs uppercase text-muted font-semibold">
+                              {group.category}
+                            </h3>
+                            <div className="flex flex-wrap gap-2">
+                              {(group.items || []).map((item) => (
+                                <span
+                                  key={item.name}
+                                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-line bg-elevated text-xs font-semibold text-ink"
+                                >
+                                  <span
+                                    className="px-1.5 py-0.5 rounded text-[10px] font-mono text-white font-bold"
+                                    style={{ backgroundColor: item.bg || '#1F6AE1' }}
+                                  >
+                                    {item.text}
+                                  </span>
+                                  <span>{item.name}</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
+                          {coreSkills.map((s) => (
+                            <span
+                              key={s}
+                              className="px-3 py-1.5 rounded border border-line bg-elevated text-xs font-semibold text-ink"
+                            >
+                              {s}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
-        </section>
-    );
+          </div>
+        </XpWindow>
+      </div>
+    </section>
+  );
 };
 
 export default About;

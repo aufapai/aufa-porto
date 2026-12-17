@@ -1,72 +1,239 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createTimeline, stagger } from 'animejs';
+import { useAnimeScope } from '../../hooks/useAnimeScope';
+import { aboutStore } from '../../utils/adminStore';
+import XpWindow from '../xp/XpWindow';
 
 const Hero = () => {
-    return (
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-            {/* Background Effects */}
-            <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
-                <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
-                <div className="absolute top-[20%] right-[-10%] w-[500px] h-[500px] bg-secondary-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000"></div>
-                <div className="absolute bottom-[-20%] left-[20%] w-[500px] h-[500px] bg-purple-600/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-4000"></div>
-            </div>
+  const [profile, setProfile] = useState({
+    name: "Aufa Rafii' Hadibrata",
+    headline: 'Business Development, Process Systems & Visual Brand Strategist',
+    availability_status: 'Open for Business Growth, Systems & Branding Projects',
+  });
 
-            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                <div className="flex flex-col-reverse md:flex-row items-center justify-between gap-12">
-                    {/* Left Content: Text */}
-                    <div className="flex-1 text-center md:text-left">
-                        <div className="inline-block mb-4 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
-                            <span className="text-primary-400 font-medium tracking-wide text-sm uppercase">Available for Hire</span>
-                        </div>
+  useEffect(() => {
+    aboutStore
+      .get()
+      .then((data) => {
+        if (data?.name) {
+          setProfile({
+            name: data.name,
+            headline: data.headline || data.title || profile.headline,
+            availability_status:
+              data.availability_status || 'Open for Business Growth, Systems & Branding Projects',
+          });
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-                        <h1 className="text-5xl md:text-7xl font-display font-bold text-white mb-6 leading-tight">
-                            Hi, I'm <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Aufa Rafii'</span> <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400">Hadibrata</span>
-                        </h1>
+  const heroRef = useAnimeScope(() => {
+    const tl = createTimeline({
+      defaults: { ease: 'outExpo', duration: 650 },
+    });
 
-                        <h2 className="text-xl md:text-2xl text-white/80 font-medium mb-6">
-                            Business Growth Consultant | Digital Marketing Strategist
-                        </h2>
+    tl.add('.xp-pop', {
+      opacity: [0, 1],
+      y: [22, 0],
+      scale: [0.97, 1],
+      delay: stagger(75),
+    });
+  }, []);
 
-                        <p className="text-lg text-dark-muted max-w-lg mx-auto md:mx-0 mb-10 leading-relaxed">
-                            Helping SMEs boost revenue through smart marketing & system optimization.
-                        </p>
-
-                        <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
-                            <a
-                                href="#projects"
-                                className="px-8 py-4 bg-gradient-to-r from-blue-600 to-violet-600 text-white rounded-full font-bold hover:shadow-lg hover:shadow-blue-600/25 transition-all transform hover:-translate-y-1"
-                            >
-                                View My Work
-                            </a>
-                            <a
-                                href="#contact"
-                                className="px-8 py-4 bg-transparent border border-white/10 text-white rounded-full font-bold hover:bg-white/5 transition-all"
-                            >
-                                Contact Me
-                            </a>
-                        </div>
-                    </div>
-
-                    {/* Right Content: Image */}
-                    <div className="flex-1 flex justify-center md:justify-end relative">
-                        <div className="relative w-72 h-72 md:w-[450px] md:h-[450px]">
-                            {/* Decorative Elements behind image */}
-                            <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 to-violet-600 rounded-full opacity-20 blur-3xl transform rotate-6"></div>
-
-                            {/* Main Image Container */}
-                            <div className="relative w-full h-full z-10 flex items-end justify-center">
-                                <img
-                                    src="/images/hero-profile.png"
-                                    alt="Aufa Rafii Hadibrata"
-                                    className="h-auto w-auto max-w-none object-contain drop-shadow-2xl -mb-12 overflow-visible "
-                                />
-                            </div>
-                        </div>
-                    </div>
+  return (
+    <section ref={heroRef} className="pt-20 pb-10 sm:pt-24 sm:pb-14 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Main Welcome Window */}
+          <div className="lg:col-span-7 space-y-5">
+            <XpWindow
+              title="Welcome to Aufa_OS.exe"
+              subtitle="C:\Users\Aufa\Desktop"
+              menuItems={['File', 'Portfolio', 'Blog', 'About', 'Help']}
+              statusLeft={profile.availability_status}
+              statusRight="Ready | Bogor, ID"
+              className="xp-pop"
+              bodyClassName="p-6 sm:p-8 space-y-5"
+            >
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-2 font-mono text-xs text-accent font-semibold">
+                  <span>SYSTEM PROFILE // IPB BUSINESS &amp; CREATIVE SYSTEMS</span>
                 </div>
+
+                <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-ink leading-tight tracking-tight">
+                  Halo, saya {profile.name}
+                </h1>
+
+                <p className="text-base sm:text-lg font-semibold text-accent">
+                  {profile.headline}
+                </p>
+
+                <p className="text-sm sm:text-base text-muted leading-relaxed">
+                  Saya membantu UMKM dan perusahaan berkembang membangun alur kerja operasional yang
+                  rapi, merancang strategi pertumbuhan digital, sekaligus mengeksekusi identitas
+                  visual dan brand yang berkarakter.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href="#projects"
+                  className="aero-btn min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 text-sm font-bold"
+                >
+                  Buka Portfolio Explorer
+                </a>
+                <Link
+                  to="/about"
+                  className="aero-btn-secondary min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold"
+                >
+                  Baca About &amp; CV
+                </Link>
+                <Link
+                  to="/blog"
+                  className="aero-btn-secondary min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold"
+                >
+                  Blog &amp; Studi Kasus
+                </Link>
+              </div>
+
+              {/* Desktop Shortcuts Strip */}
+              <div className="pt-4 border-t border-line grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                <a
+                  href="#projects"
+                  className="p-2.5 rounded border border-line bg-elevated hover:border-accent transition-colors"
+                >
+                  <div className="font-mono text-[10px] text-accent">FOLDER</div>
+                  <div className="font-bold text-ink mt-0.5">Case Studies</div>
+                </a>
+                <a
+                  href="#about"
+                  className="p-2.5 rounded border border-line bg-elevated hover:border-accent transition-colors"
+                >
+                  <div className="font-mono text-[10px] text-accent">PROFILE</div>
+                  <div className="font-bold text-ink mt-0.5">About Aufa</div>
+                </a>
+                <a
+                  href="#writing"
+                  className="p-2.5 rounded border border-line bg-elevated hover:border-accent transition-colors"
+                >
+                  <div className="font-mono text-[10px] text-accent">READER</div>
+                  <div className="font-bold text-ink mt-0.5">Blog Notes</div>
+                </a>
+                <a
+                  href="#contact"
+                  className="p-2.5 rounded border border-line bg-elevated hover:border-accent transition-colors"
+                >
+                  <div className="font-mono text-[10px] text-accent">MESSAGE</div>
+                  <div className="font-bold text-ink mt-0.5">Contact Me</div>
+                </a>
+              </div>
+            </XpWindow>
+
+            {/* Classic XP System Dialog (inspired by Ref 1 & Ref 3) */}
+            <XpWindow
+              title="System message"
+              menuItems={[]}
+              collapsible={false}
+              className="xp-pop max-w-lg"
+              bodyClassName="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1">
+                <p className="font-pixel text-base text-ink leading-snug">
+                  Dear Visitor, siap kolaborasi bangun sistem &amp; brand?
+                </p>
+                <p className="text-xs text-muted">
+                  Semua portofolio dan blog di halaman ini terhubung langsung ke Neon Postgres CMS.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href="#contact"
+                  className="aero-btn min-h-[38px] px-4 py-1.5 text-xs font-bold inline-flex items-center"
+                >
+                  OK
+                </a>
+                <Link
+                  to="/about"
+                  className="aero-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs font-semibold inline-flex items-center"
+                >
+                  Profile
+                </Link>
+              </div>
+            </XpWindow>
+          </div>
+
+          {/* Right Overlapping XP Picture Viewer Collage with Aufa's Real Photos (Ref 4 & Ref 5) */}
+          <div className="lg:col-span-5 space-y-4">
+            <XpWindow
+              title="Picture Viewer - aufa_work_batik.jpg"
+              menuItems={['File', 'Edit', 'View', 'Image']}
+              statusLeft="100% | Bogor Studio"
+              statusRight="IMG_01"
+              className="xp-pop"
+              bodyClassName="p-2 bg-elevated"
+            >
+              <div className="aspect-[4/3] w-full overflow-hidden rounded border border-line bg-surface">
+                <img
+                  src="/images/aufa-batik-laptop.jpg"
+                  alt="Aufa Rafii Hadibrata bekerja dengan laptop mengenakan kemeja batik"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            </XpWindow>
+
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+              <XpWindow
+                title="Portrait_02.jpg"
+                menuItems={[]}
+                collapsible={false}
+                className="xp-pop sm:col-span-7"
+                bodyClassName="p-2 bg-elevated"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden rounded border border-line">
+                  <img
+                    src="/images/aufa-casual-portrait.jpg"
+                    alt="Potret kasual Aufa Rafii Hadibrata"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+              </XpWindow>
+
+              <XpWindow
+                title="Now Playing"
+                menuItems={[]}
+                collapsible={false}
+                className="xp-pop sm:col-span-5"
+                bodyClassName="p-3.5 flex flex-col justify-between gap-3 h-full"
+              >
+                <div className="space-y-1">
+                  <div className="font-mono text-[10px] uppercase text-accent font-semibold">
+                    CURRENT FOCUS
+                  </div>
+                  <div className="font-bold text-xs text-ink leading-snug">
+                    Business Development @HOTs_Trading
+                  </div>
+                  <div className="text-[11px] text-muted">
+                    Process Systems, Growth &amp; Creative Direction
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <div className="h-2 w-full rounded-full bg-elevated border border-line overflow-hidden">
+                    <div className="h-full w-4/5 bg-gradient-to-r from-[#2473EC] to-[#4AC92C]" />
+                  </div>
+                  <div className="flex justify-between font-mono text-[10px] text-muted">
+                    <span>2016</span>
+                    <span>2026</span>
+                  </div>
+                </div>
+              </XpWindow>
             </div>
-        </section>
-    );
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 };
 
 export default Hero;

@@ -11,7 +11,6 @@ import { API, apiFetch } from './apiConfig';
 // ─── AUTH ───────────────────────────────────────────
 export const adminAuth = {
   async login(email, password) {
-    // Try PHP API first
     const res = await apiFetch(API.login, 'POST', { email, password });
     if (res.ok && res.data?.success) {
       localStorage.setItem('admin_token', res.data.token);
@@ -23,16 +22,14 @@ export const adminAuth = {
       }));
       return { success: true, session: res.data };
     }
-    
-    // Fallback to local auth (dev mode)
-    if (res.status === 0) {
-      if (email === 'aufatea1@gmail.com' && password === 'Itsmeaufa517') {
-        const session = { authenticated: true, email, loginTime: new Date().toISOString() };
-        localStorage.setItem('admin_session', JSON.stringify(session));
-        return { success: true, session };
-      }
+
+    if (res.status === 0 || res.status === 404) {
+      return {
+        success: false,
+        error: 'API Vercel belum berjalan di lokal. Jalankan "vercel dev" atau deploy ke Vercel dengan DATABASE_URL Neon.',
+      };
     }
-    
+
     return { success: false, error: res.data?.error || 'Email atau password salah' };
   },
 
@@ -845,15 +842,23 @@ Booklet profil perusahaan StarTech tampil berstandar internasional, dengan bahas
 ];
 
 export const portfolioStore = {
-  async getAll() {
-    const res = await apiFetch(API.portfolio);
+  async getAll(includeDrafts = false) {
+    const url = includeDrafts ? `${API.portfolio}?includeDrafts=1` : API.portfolio;
+    const res = await apiFetch(url);
     if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
       return res.data;
     }
     return DEFAULT_PORTFOLIO;
   },
+  async getFeatured() {
+    const res = await apiFetch(API.portfolioFeatured);
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      return res.data;
+    }
+    return DEFAULT_PORTFOLIO.slice(0, 5);
+  },
   async getById(id) {
-    const res = await apiFetch(`${API.portfolio}?id=${id}`);
+    const res = await apiFetch(`${API.portfolio}?id=${encodeURIComponent(id)}`);
     if (res.ok && res.data && !res.data.error) {
       return res.data;
     }
@@ -867,15 +872,47 @@ export const portfolioStore = {
     return DEFAULT_PORTFOLIO.filter(p => p.category === cat);
   },
   async save(project) {
-    if (project.id && project.id !== 'new') {
+    if (project.id && project.id !== 'new' && typeof project.id === 'number') {
       const res = await apiFetch(`${API.portfolio}?id=${project.id}`, 'PUT', project);
       return res.ok;
-    } else {
-      const res = await apiFetch(API.portfolio, 'POST', project);
-      return res.ok;
     }
+    const res = await apiFetch(API.portfolio, 'POST', project);
+    return res.ok;
   },
   async delete(id) {
-    await apiFetch(`${API.portfolio}?id=${id}`, 'DELETE');
+    const res = await apiFetch(`${API.portfolio}?id=${encodeURIComponent(id)}`, 'DELETE');
+    return res.ok;
   }
+};
+
+// ─── MEDIA UPLOAD (VERCEL BLOB) ─────────────────────
+export const mediaStore = {
+  async uploadImage(file) {
+    if (!file) return { ok: false, error: 'Pilih file gambar terlebih dahulu' };
+    if (file.size > 5 * 1024 * 1024) {
+      return { ok: false, error: 'Ukuran gambar maksimal 5MB' };
+    }
+    const base64Data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        resolve(result.includes(',') ? result.split(',')[1] : result);
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+      reader.readAsDataURL(file);
+    });
+
+    const res = await apiFetch(API.upload, 'POST', {
+      filename: file.name,
+      contentType: file.type,
+      base64Data,
+    });
+    if (res.ok && res.data?.url) {
+      return { ok: true, url: res.data.url };
+    }
+    return {
+      ok: false,
+      error: res.data?.error || 'Gagal mengunggah gambar. Pastikan Vercel Blob aktif atau paste URL gambar.',
+    };
+  },
 };

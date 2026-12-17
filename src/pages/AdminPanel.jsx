@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { adminAuth, blogStore, cvStore, aboutStore, trafficStore, messageStore, portfolioStore } from '../utils/adminStore';
+import { adminAuth, blogStore, cvStore, aboutStore, trafficStore, messageStore, portfolioStore, mediaStore } from '../utils/adminStore';
 
 // ─── LOGIN SCREEN ───────────────────────────────────
 const LoginScreen = ({ onLogin }) => {
@@ -125,7 +125,23 @@ const DashboardTab = ({ blogs, stats, messages }) => {
 // ─── BLOG EDITOR TAB ────────────────────────────────
 const BlogsTab = ({ blogs, onRefresh }) => {
   const [editing, setEditing] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [form, setForm] = useState({ title: '', category: '', excerpt: '', content: '', cover_image: '', author: 'Aufa Rafii', read_time: '5 min read', published: 1 });
+
+  const handleBlogCoverUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError('');
+    const res = await mediaStore.uploadImage(file);
+    if (res.ok) {
+      setForm((prev) => ({ ...prev, cover_image: res.url }));
+    } else {
+      setUploadError(res.error);
+    }
+    setUploading(false);
+  };
 
   const startNew = () => { setForm({ title: '', category: '', excerpt: '', content: '', cover_image: '', author: 'Aufa Rafii', read_time: '5 min read', published: 1 }); setEditing('new'); };
   const startEdit = (blog) => { setForm({ title: blog.title, category: blog.category, excerpt: blog.excerpt, content: blog.content || '', cover_image: blog.cover_image || blog.coverImage || '', author: blog.author, read_time: blog.read_time || blog.readTime || '5 min read', published: blog.published ? 1 : 0 }); setEditing(blog.id); };
@@ -165,7 +181,18 @@ const BlogsTab = ({ blogs, onRefresh }) => {
             <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Read Time</label><input value={form.read_time} onChange={(e) => setForm({ ...form, read_time: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all" /></div>
             <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Status</label><select value={form.published} onChange={(e) => setForm({ ...form, published: parseInt(e.target.value) })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all"><option value="1" className="bg-[#0a0a1a]">Published</option><option value="0" className="bg-[#0a0a1a]">Draft</option></select></div>
           </div>
-          <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Cover Image URL</label><input value={form.cover_image} onChange={(e) => setForm({ ...form, cover_image: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="https://..." />{form.cover_image && <img src={form.cover_image} alt="preview" className="mt-3 h-32 w-full object-cover rounded-xl border border-white/[0.06]" />}</div>
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-xs font-medium text-white/50 uppercase tracking-wider">Cover Image URL / Upload</label>
+              <label className="cursor-pointer px-3 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white font-medium transition-all">
+                {uploading ? 'Uploading...' : 'Upload File (Vercel Blob)'}
+                <input type="file" accept="image/*" onChange={handleBlogCoverUpload} className="hidden" disabled={uploading} />
+              </label>
+            </div>
+            <input value={form.cover_image} onChange={(e) => setForm({ ...form, cover_image: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="https://..." />
+            {uploadError && <p className="mt-2 text-xs text-amber-400">{uploadError}</p>}
+            {form.cover_image && <img src={form.cover_image} alt="preview" className="mt-3 h-32 w-full object-cover rounded-xl border border-white/[0.06]" />}
+          </div>
           <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Excerpt</label><textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} rows={2} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all resize-none" /></div>
           <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Content (Markdown)</label><textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={15} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all resize-y font-mono text-sm leading-relaxed" /></div>
           <div className="flex gap-3 pt-2">
@@ -209,14 +236,17 @@ const BlogsTab = ({ blogs, onRefresh }) => {
 // ─── PORTFOLIO EDITOR TAB ───────────────────────────
 const PortfolioTab = ({ projects, onRefresh }) => {
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ title: '', category: 'graphic-design', image_url: '', description: '', external_link: '' });
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [form, setForm] = useState({ title: '', category: 'business', image_url: '', description: '', external_link: '', tools: '', status_label: '', featured: false });
 
   const uniqueCategories = Array.from(new Set(projects.map(p => p.category))).filter(Boolean);
   const baseCategories = [
+    { id: 'business', label: 'Business & Systems' },
     { id: 'graphic-design', label: 'Graphic Design' },
     { id: 'digital-marketing', label: 'Digital Marketing' },
     { id: 'ui-ux', label: 'UI/UX' },
-    { id: 'business', label: 'Business' }
+    { id: 'streetwear', label: 'Streetwear' }
   ];
   const categories = [
     ...baseCategories,
@@ -226,8 +256,39 @@ const PortfolioTab = ({ projects, onRefresh }) => {
     }))
   ];
 
-  const startNew = () => { setForm({ title: '', category: 'graphic-design', image_url: '', description: '', external_link: '' }); setEditing('new'); };
-  const startEdit = (p) => { setForm({ title: p.title, category: p.category, image_url: p.image_url, description: p.description, external_link: p.external_link }); setEditing(p.id); };
+  const startNew = () => {
+    setUploadError('');
+    setForm({ title: '', category: 'business', image_url: '', description: '', external_link: '', tools: '', status_label: '', featured: false });
+    setEditing('new');
+  };
+  const startEdit = (p) => {
+    setUploadError('');
+    setForm({
+      title: p.title || '',
+      category: p.category || 'business',
+      image_url: p.cover_image || p.image_url || '',
+      description: p.content_md || p.description || '',
+      external_link: p.external_link || '',
+      tools: Array.isArray(p.tools) ? p.tools.join(', ') : (p.tools || ''),
+      status_label: p.status_label || '',
+      featured: Boolean(p.featured),
+    });
+    setEditing(p.id);
+  };
+
+  const handleProjectImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError('');
+    const res = await mediaStore.uploadImage(file);
+    if (res.ok) {
+      setForm((prev) => ({ ...prev, image_url: res.url }));
+    } else {
+      setUploadError(res.error);
+    }
+    setUploading(false);
+  };
 
   const handleSave = async () => {
     if (!form.title.trim()) return alert('Title is required');
@@ -271,7 +332,28 @@ const PortfolioTab = ({ projects, onRefresh }) => {
               </div>
             </div>
           </div>
-          <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Image URL</label><input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="/images/project-x.png or https://..." />{form.image_url && <img src={form.image_url} alt="preview" className="mt-3 h-32 object-cover rounded-xl border border-white/[0.06]" />}</div>
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-xs font-medium text-white/50 uppercase tracking-wider">Image URL / Upload</label>
+              <label className="cursor-pointer px-3 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white font-medium transition-all">
+                {uploading ? 'Uploading...' : 'Upload File (Vercel Blob)'}
+                <input type="file" accept="image/*" onChange={handleProjectImageUpload} className="hidden" disabled={uploading} />
+              </label>
+            </div>
+            <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="/images/project-x.png or https://..." />
+            {uploadError && <p className="mt-2 text-xs text-amber-400">{uploadError}</p>}
+            {form.image_url && <img src={form.image_url} alt="preview" className="mt-3 h-32 object-cover rounded-xl border border-white/[0.06]" />}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Tools (comma separated)</label><input value={form.tools} onChange={(e) => setForm({ ...form, tools: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="AppSheet, Figma, Neon" /></div>
+            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Status Label</label><input value={form.status_label} onChange={(e) => setForm({ ...form, status_label: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="Shipped / Implemented" /></div>
+            <div className="flex items-end pb-3">
+              <label className="inline-flex items-center gap-2 text-sm text-white cursor-pointer">
+                <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="w-4 h-4 accent-lime-400" />
+                <span>Featured di Homepage</span>
+              </label>
+            </div>
+          </div>
           <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">External Link (Optional)</label><input value={form.external_link} onChange={(e) => setForm({ ...form, external_link: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="https://..." /></div>
           <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Description</label><textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 resize-none" /></div>
           <div className="flex gap-3 pt-2">
