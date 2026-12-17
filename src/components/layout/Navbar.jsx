@@ -1,134 +1,339 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { aboutStore } from '../../utils/adminStore';
+import { useTheme } from '../../hooks/useTheme';
+
+const WORK_PROGRAMS = [
+  { label: 'Business & Systems', path: '/business', desc: 'Workflow, SPMB & ERP' },
+  { label: 'Graphic Design & Brand', path: '/graphic-design', desc: 'Visual identity & menus' },
+  { label: 'Digital Marketing', path: '/digital-marketing', desc: 'Meta Ads & organic growth' },
+  { label: 'UI/UX & Web Apps', path: '/ui-ux', desc: 'PWA & enterprise interfaces' },
+  { label: 'Streetwear Collection', path: '/streetwear', desc: 'Apparel & lookbooks' },
+];
 
 const Navbar = () => {
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [contactTarget, setContactTarget] = useState('section');
+  const [startOpen, setStartOpen] = useState(false);
+  const [contactTarget, setContactTarget] = useState('section');
+  const [clock, setClock] = useState('');
+  const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const menuRef = useRef(null);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20);
-        };
-        window.addEventListener('scroll', handleScroll);
-        
-        const fetchTarget = async () => {
-            try {
-                const data = await aboutStore.get();
-                if (data && data.contact_menu_target) {
-                    setContactTarget(data.contact_menu_target);
-                }
-            } catch (err) {
-                console.warn('Navbar failed to load contact config:', err);
-            }
-        };
-        fetchTarget();
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setClock(
+        now.toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 30000);
 
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-    return (
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setStartOpen(false);
+    };
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setStartOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+
+    aboutStore
+      .get()
+      .then((data) => {
+        if (data?.contact_menu_target) setContactTarget(data.contact_menu_target);
+      })
+      .catch(() => {});
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const closeStart = () => setStartOpen(false);
+  const isActive = (path) => location.pathname === path;
+
+  return (
+    <>
+      {/* Top Translucent Aero Quick Bar */}
+      <header className="fixed top-0 left-0 right-0 z-40 xp-taskbar border-t-0 border-b border-white/30">
         <nav
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-dark-bg/80 backdrop-blur-md py-4 border-b border-white/10' : 'bg-transparent py-6'
-                }`}
+          aria-label="Primary Desktop Navigation"
+          className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3"
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex-shrink-0 flex items-center">
-                    <Link to="/" className="text-2xl font-display font-bold text-white tracking-tight">
-                        Portofolio <span className="text-primary-500">Aufa</span>
-                    </Link>
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              to="/"
+              onClick={closeStart}
+              className="flex items-center gap-2 text-white font-display font-bold text-sm sm:text-base tracking-tight drop-shadow-sm shrink-0"
+            >
+              <img
+                src="/images/aufa-batik-laptop.jpg"
+                alt="Aufa"
+                className="w-7 h-7 rounded-md object-cover border border-white/80"
+              />
+              <span>Aufa_OS</span>
+            </Link>
+
+            <div className="hidden md:flex items-center gap-1.5">
+              <Link
+                to="/"
+                className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
+                  isActive('/')
+                    ? 'bg-white/25 text-white border border-white/50 shadow-inner'
+                    : 'text-white/90 hover:bg-white/15'
+                }`}
+              >
+                Desktop
+              </Link>
+              <Link
+                to="/business"
+                className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
+                  isActive('/business')
+                    ? 'bg-white/25 text-white border border-white/50 shadow-inner'
+                    : 'text-white/90 hover:bg-white/15'
+                }`}
+              >
+                Portfolio
+              </Link>
+              <Link
+                to="/about"
+                className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
+                  isActive('/about')
+                    ? 'bg-white/25 text-white border border-white/50 shadow-inner'
+                    : 'text-white/90 hover:bg-white/15'
+                }`}
+              >
+                About &amp; CV
+              </Link>
+              <Link
+                to="/blog"
+                className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
+                  location.pathname.startsWith('/blog')
+                    ? 'bg-white/25 text-white border border-white/50 shadow-inner'
+                    : 'text-white/90 hover:bg-white/15'
+                }`}
+              >
+                Blog
+              </Link>
+              {contactTarget === 'page' ? (
+                <Link
+                  to="/contact"
+                  className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
+                    isActive('/contact')
+                      ? 'bg-white/25 text-white border border-white/50 shadow-inner'
+                      : 'text-white/90 hover:bg-white/15'
+                  }`}
+                >
+                  Contact
+                </Link>
+              ) : (
+                <a
+                  href="/#contact"
+                  className="px-3 py-1.5 rounded text-xs font-semibold text-white/90 hover:bg-white/15 transition-colors"
+                >
+                  Contact
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Switch to Night Vista Aero mode' : 'Switch to Day Bliss Aero mode'}
+              className="min-h-[36px] px-3 rounded border border-white/50 bg-white/15 hover:bg-white/25 text-white text-xs font-mono transition-colors"
+            >
+              {theme === 'light' ? 'Night Aero' : 'Bliss Day'}
+            </button>
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded bg-[#0C45A8]/70 border border-white/25 text-white font-mono text-xs">
+              {clock || '12:00'} WIB
+            </span>
+          </div>
+        </nav>
+      </header>
+
+      {/* Authentic Windows XP Bottom Taskbar & Start Menu */}
+      <div ref={menuRef} className="fixed bottom-0 left-0 right-0 z-50">
+        {startOpen && (
+          <div
+            role="menu"
+            aria-label="Aufa OS Start Menu"
+            className="mb-1 ml-1 sm:ml-2 w-[calc(100vw-8px)] max-w-md xp-window overflow-hidden"
+          >
+            {/* Start Menu Header with Aufa Photo */}
+            <div className="xp-titlebar px-4 py-3 flex items-center gap-3">
+              <img
+                src="/images/aufa-batik-laptop.jpg"
+                alt="Aufa Rafii Hadibrata"
+                className="w-11 h-11 rounded-md object-cover border-2 border-white shadow"
+              />
+              <div className="min-w-0">
+                <div className="font-display font-bold text-sm text-white truncate">
+                  Aufa Rafii&apos; Hadibrata
                 </div>
-
-                {/* Desktop Navigation */}
-                <div className="hidden md:flex space-x-8">
-                    <Link to="/" className="text-sm font-medium text-dark-muted hover:text-white transition-colors relative group">
-                        Home
-                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full" />
-                    </Link>
-
-                    <Link to="/about" className="text-sm font-medium text-dark-muted hover:text-white transition-colors relative group">
-                        About
-                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full" />
-                    </Link>
-
-                    {/* Dropdown */}
-                    <div className="relative group">
-                        <button className="text-sm font-medium text-dark-muted hover:text-white transition-colors flex items-center">
-                            Portfolio
-                            <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                        </button>
-                        <div className="absolute top-full left-0 mt-2 w-64 bg-dark-card border border-white/10 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-left z-50">
-                            <Link to="/business" className="block px-4 py-3 text-sm text-dark-muted hover:text-white hover:bg-white/5 first:rounded-t-xl">Business & Strategy</Link>
-                            <Link to="/graphic-design" className="block px-4 py-3 text-sm text-dark-muted hover:text-white hover:bg-white/5">Graphic Design & Branding</Link>
-                            <Link to="/digital-marketing" className="block px-4 py-3 text-sm text-dark-muted hover:text-white hover:bg-white/5">Digital Marketing</Link>
-                            <Link to="/ui-ux" className="block px-4 py-3 text-sm text-dark-muted hover:text-white hover:bg-white/5 last:rounded-b-xl">UI/UX & Enterprise Systems</Link>
-                        </div>
-                    </div>
-
-                    <Link to="/blog" className="text-sm font-medium text-dark-muted hover:text-white transition-colors relative group">
-                        Blog
-                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full" />
-                    </Link>
-
-                    {/* Contact Link with logic to handle home/other pages */}
-                    {contactTarget === 'page' ? (
-                        <Link to="/contact" className="text-sm font-medium text-dark-muted hover:text-white transition-colors relative group">
-                            Contact
-                            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full" />
-                        </Link>
-                    ) : (
-                        <a href="/#contact" className="text-sm font-medium text-dark-muted hover:text-white transition-colors relative group">
-                            Contact
-                            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 transition-all duration-300 group-hover:w-full" />
-                        </a>
-                    )}
+                <div className="text-[11px] text-white/85 truncate">
+                  Business Growth &amp; Systems Studio
                 </div>
-
-                {/* Mobile Menu Button */}
-                <div className="md:hidden">
-                    <button
-                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="text-white hover:text-primary-500 transition-colors"
-                    >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            {isMobileMenuOpen ? (
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            ) : (
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                            )}
-                        </svg>
-                    </button>
-                </div>
+              </div>
             </div>
 
-            {/* Mobile Menu */}
-            {
-                isMobileMenuOpen && (
-                    <div className="md:hidden absolute top-full left-0 right-0 bg-dark-bg/95 backdrop-blur-xl border-b border-white/10 p-4">
-                        <div className="flex flex-col space-y-4">
-                            <Link to="/" className="text-base font-medium text-dark-muted hover:text-white transition-colors block" onClick={() => setIsMobileMenuOpen(false)}>Home</Link>
+            {/* 2-Column XP Start Menu Body */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 bg-surface text-ink">
+              {/* Left: Portfolio Programs */}
+              <div className="sm:col-span-7 p-2.5 space-y-1 border-b sm:border-b-0 sm:border-r border-line">
+                <div className="px-2 py-1 font-mono text-[10px] uppercase text-muted">
+                  Portfolio Programs
+                </div>
+                {WORK_PROGRAMS.map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={closeStart}
+                    role="menuitem"
+                    className="flex flex-col px-2.5 py-2 rounded hover:bg-accent hover:text-accent-ink transition-colors"
+                  >
+                    <span className="text-xs font-bold leading-tight">{item.label}</span>
+                    <span className="text-[11px] opacity-75">{item.desc}</span>
+                  </Link>
+                ))}
+              </div>
 
-                            <div className="border-l-2 border-white/10 pl-4 space-y-2">
-                                <span className="text-xs font-bold text-white/50 uppercase tracking-wider">Portfolio</span>
-                                <Link to="/business" className="text-base font-medium text-white block" onClick={() => setIsMobileMenuOpen(false)}>Business & Strategy</Link>
-                                <Link to="/graphic-design" className="text-base font-medium text-white block" onClick={() => setIsMobileMenuOpen(false)}>Graphic Design & Branding</Link>
-                                <Link to="/digital-marketing" className="text-base font-medium text-white block" onClick={() => setIsMobileMenuOpen(false)}>Digital Marketing</Link>
-                                <Link to="/ui-ux" className="text-base font-medium text-white block" onClick={() => setIsMobileMenuOpen(false)}>UI/UX & Systems</Link>
-                            </div>
+              {/* Right: System Places */}
+              <div className="sm:col-span-5 p-2.5 bg-elevated space-y-1">
+                <div className="px-2 py-1 font-mono text-[10px] uppercase text-muted">
+                  System Places
+                </div>
+                <Link
+                  to="/"
+                  onClick={closeStart}
+                  role="menuitem"
+                  className="block px-2.5 py-2 rounded text-xs font-semibold hover:bg-accent hover:text-accent-ink"
+                >
+                  My Desktop (Home)
+                </Link>
+                <Link
+                  to="/about"
+                  onClick={closeStart}
+                  role="menuitem"
+                  className="block px-2.5 py-2 rounded text-xs font-semibold hover:bg-accent hover:text-accent-ink"
+                >
+                  About Aufa &amp; CV
+                </Link>
+                <Link
+                  to="/blog"
+                  onClick={closeStart}
+                  role="menuitem"
+                  className="block px-2.5 py-2 rounded text-xs font-semibold hover:bg-accent hover:text-accent-ink"
+                >
+                  Blog Reader
+                </Link>
+                <a
+                  href="/#contact"
+                  onClick={closeStart}
+                  role="menuitem"
+                  className="block px-2.5 py-2 rounded text-xs font-semibold hover:bg-accent hover:text-accent-ink"
+                >
+                  Contact Messenger
+                </a>
+                <Link
+                  to="/z8admin"
+                  onClick={closeStart}
+                  role="menuitem"
+                  className="block px-2.5 py-2 rounded text-xs font-mono text-muted hover:bg-accent hover:text-accent-ink"
+                >
+                  Control Panel (CMS)
+                </Link>
+              </div>
+            </div>
 
-                            <Link to="/blog" className="text-base font-medium text-dark-muted hover:text-white transition-colors block" onClick={() => setIsMobileMenuOpen(false)}>Blog</Link>
-                            
-                            {contactTarget === 'page' ? (
-                                <Link to="/contact" className="text-base font-medium text-dark-muted hover:text-white transition-colors block" onClick={() => setIsMobileMenuOpen(false)}>Contact</Link>
-                            ) : (
-                                <a href="#contact" className="text-base font-medium text-dark-muted hover:text-white transition-colors block" onClick={() => setIsMobileMenuOpen(false)}>Contact</a>
-                            )}
-                        </div>
-                    </div>
-                )
-            }
-        </nav >
-    );
+            <div className="xp-titlebar px-3 py-2 flex items-center justify-between text-xs text-white">
+              <button
+                type="button"
+                onClick={() => {
+                  toggleTheme();
+                  closeStart();
+                }}
+                className="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-medium"
+              >
+                Switch to {theme === 'light' ? 'Night Aero' : 'Bliss Day'}
+              </button>
+              <button
+                type="button"
+                onClick={closeStart}
+                className="px-2.5 py-1 rounded bg-xp-red/90 hover:bg-xp-red border border-white/40 text-xs font-semibold"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="xp-taskbar h-11 flex items-center justify-between pr-3">
+          <div className="flex items-center h-full gap-1.5 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setStartOpen((prev) => !prev)}
+              aria-expanded={startOpen}
+              aria-haspopup="menu"
+              className="xp-start-btn h-full px-4 sm:px-5 flex items-center gap-2 text-white font-display font-extrabold italic text-sm tracking-wide shrink-0"
+            >
+              <span
+                className="grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0"
+                aria-hidden="true"
+              >
+                <span className="bg-[#F25022] rounded-[1px]" />
+                <span className="bg-[#7FBA00] rounded-[1px]" />
+                <span className="bg-[#00A4EF] rounded-[1px]" />
+                <span className="bg-[#FFB900] rounded-[1px]" />
+              </span>
+              <span>start</span>
+            </button>
+
+            <Link
+              to="/"
+              className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center whitespace-nowrap transition-colors ${
+                isActive('/')
+                  ? 'bg-[#1245A8] text-white border border-white/40 shadow-inner'
+                  : 'bg-white/15 text-white hover:bg-white/25'
+              }`}
+            >
+              Aufa_OS.exe
+            </Link>
+            <a
+              href="/#projects"
+              className="h-8 px-3 rounded text-xs font-semibold inline-flex items-center whitespace-nowrap bg-white/15 text-white hover:bg-white/25 transition-colors"
+            >
+              Portfolio Explorer
+            </a>
+            <Link
+              to="/blog"
+              className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center whitespace-nowrap transition-colors ${
+                location.pathname.startsWith('/blog')
+                  ? 'bg-[#1245A8] text-white border border-white/40 shadow-inner'
+                  : 'bg-white/15 text-white hover:bg-white/25'
+              }`}
+            >
+              Blog Reader
+            </Link>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 text-white font-mono text-xs pl-3 border-l border-white/25">
+            <span>{clock || '12:00'}</span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default Navbar;

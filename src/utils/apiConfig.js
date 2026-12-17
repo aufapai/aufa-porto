@@ -1,60 +1,56 @@
 /**
  * API Configuration
- * Central config for connecting React frontend ↔ PHP backend
- * 
- * IMPORTANT: Update API_BASE_URL to your actual domain before deployment
+ * Connects React Frontend to Vercel Serverless Functions (/api/*) backed by Neon Postgres
  */
 
-// ─── CHANGE THIS to your actual hosting URL ─────────
-// Examples:
-//   'https://aufarafii.com/admin'
-//   'https://yourdomain.com/admin'  
-//   '/admin'  (if same domain)
-const API_BASE_URL = '/admin';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export const API = {
   base: API_BASE_URL,
-  
+
   // Auth
-  login: `${API_BASE_URL}/api/auth.php?action=login`,
-  logout: `${API_BASE_URL}/api/auth.php?action=logout`,
-  authCheck: `${API_BASE_URL}/api/auth.php?action=check`,
-  
+  login: `${API_BASE_URL}/auth?action=login`,
+  logout: `${API_BASE_URL}/auth?action=logout`,
+  authCheck: `${API_BASE_URL}/auth?action=check`,
+
   // Blog
-  blogs: `${API_BASE_URL}/api/blogs.php`,
-  blogsPublished: `${API_BASE_URL}/api/blogs.php?published=1`,
-  blogBySlug: (slug) => `${API_BASE_URL}/api/blogs.php?slug=${slug}`,
-  blogById: (id) => `${API_BASE_URL}/api/blogs.php?id=${id}`,
-  
-  // CV
-  cv: `${API_BASE_URL}/api/cv.php`,
-  
-  // About
-  about: `${API_BASE_URL}/api/about.php`,
-  
+  blogs: `${API_BASE_URL}/blogs`,
+  blogsPublished: `${API_BASE_URL}/blogs?published=1`,
+  blogBySlug: (slug) => `${API_BASE_URL}/blogs?slug=${encodeURIComponent(slug)}`,
+  blogById: (id) => `${API_BASE_URL}/blogs?id=${encodeURIComponent(id)}`,
+
+  // CV & About
+  cv: `${API_BASE_URL}/about`,
+  about: `${API_BASE_URL}/about`,
+
   // Traffic
-  trackVisit: `${API_BASE_URL}/api/traffic.php?action=track`,
-  trafficStats: `${API_BASE_URL}/api/traffic.php?action=stats`,
-  trafficRecent: `${API_BASE_URL}/api/traffic.php?action=recent`,
-  trafficClear: `${API_BASE_URL}/api/traffic.php?action=clear`,
-  
+  trackVisit: `${API_BASE_URL}/traffic?action=track`,
+  trafficStats: `${API_BASE_URL}/traffic?action=stats`,
+  trafficRecent: `${API_BASE_URL}/traffic?action=recent`,
+  trafficClear: `${API_BASE_URL}/traffic?action=clear`,
+
   // Messages
-  messagesSend: `${API_BASE_URL}/api/messages.php?action=send`,
-  messagesList: `${API_BASE_URL}/api/messages.php?action=list`,
-  messageDelete: (id) => `${API_BASE_URL}/api/messages.php?id=${id}`,
-  
+  messagesSend: `${API_BASE_URL}/messages`,
+  messagesList: `${API_BASE_URL}/messages`,
+  messageDelete: (id) => `${API_BASE_URL}/messages?id=${encodeURIComponent(id)}`,
+
   // Portfolio
-  portfolio: `${API_BASE_URL}/api/portfolio.php`,
-  portfolioCategory: (cat) => `${API_BASE_URL}/api/portfolio.php?category=${cat}`,
+  portfolio: `${API_BASE_URL}/portfolio`,
+  portfolioFeatured: `${API_BASE_URL}/portfolio?featured=1`,
+  portfolioCategory: (cat) => `${API_BASE_URL}/portfolio?category=${encodeURIComponent(cat)}`,
+
+  // Media Upload (Vercel Blob)
+  upload: `${API_BASE_URL}/upload`,
 };
 
 /**
- * Fetch wrapper with auth token support
+ * Fetch wrapper with auth token + cookie credentials support
  */
 export async function apiFetch(url, method = 'GET', body = null) {
   const token = localStorage.getItem('admin_token') || '';
   const opts = {
     method,
+    credentials: 'same-origin',
     headers: {
       'Content-Type': 'application/json',
     },
@@ -64,7 +60,13 @@ export async function apiFetch(url, method = 'GET', body = null) {
 
   try {
     const res = await fetch(url, opts);
-    const data = await res.json();
+    const text = await res.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
     return { ok: res.ok, status: res.status, data };
   } catch (err) {
     console.warn('API fetch error:', err);

@@ -11,7 +11,6 @@ import { API, apiFetch } from './apiConfig';
 // ─── AUTH ───────────────────────────────────────────
 export const adminAuth = {
   async login(email, password) {
-    // Try PHP API first
     const res = await apiFetch(API.login, 'POST', { email, password });
     if (res.ok && res.data?.success) {
       localStorage.setItem('admin_token', res.data.token);
@@ -23,16 +22,14 @@ export const adminAuth = {
       }));
       return { success: true, session: res.data };
     }
-    
-    // Fallback to local auth (dev mode)
-    if (res.status === 0) {
-      if (email === 'aufatea1@gmail.com' && password === 'Itsmeaufa517') {
-        const session = { authenticated: true, email, loginTime: new Date().toISOString() };
-        localStorage.setItem('admin_session', JSON.stringify(session));
-        return { success: true, session };
-      }
+
+    if (res.status === 0 || res.status === 404) {
+      return {
+        success: false,
+        error: 'API Vercel belum berjalan di lokal. Jalankan "vercel dev" atau deploy ke Vercel dengan DATABASE_URL Neon.',
+      };
     }
-    
+
     return { success: false, error: res.data?.error || 'Email atau password salah' };
   },
 
@@ -342,18 +339,18 @@ export const cvStore = {
 };
 
 export const LINKEDIN_ABOUT_DATA = {
-  name: "Aufa Rafii' Hadibrata",
-  title: "Business Development @HOTs_Trading | Business Growth Consultant | Digital Marketing",
-  bio: "Hi, I’m Aufa Rafii Hadibrata (Pai), a business graduate from IPB University with hands-on experience in business development, digital marketing, and operational improvement.\n\nI specialize in helping businesses grow by building better systems — from strategy, market research, and digital execution to workflow optimization and performance tracking.\n\nMy background spans across content management, branding execution, growth strategy, and process improvement, which allows me to connect business goals with real execution on the ground.\n\nI’m particularly interested in Business Process Improvement, Digital Transformation, and AI/Automation tools to improve efficiency and scalability for SMEs and growing companies.\n\nCore strengths:\n• Business Development & Strategic Planning\n• Market Research & Competitor Analysis\n• Digital Marketing & Content Strategy\n• Workflow Optimization & System Building\n• Cross-functional Execution (Business x Creative x Tech)\n\nCurrently open to opportunities in Business Analyst, Business Development, Growth, or Digital Transformation roles.",
+  name: "Aufa Rafii Hadibrata",
+  title: "Business Development Supervisor, B2B @ HOTs Trading | Systems & Operations (CRM, SQL, ERP, Apps Script) | Digital Marketing & Brand Design",
+  bio: "Business Administration graduate (IPB University, GPA 3.35/4.00) with hands-on experience in B2B business development, digital marketing, and brand design.\n\nStrongest at turning messy commercial processes into structured systems: market mapping, CRM and pipeline structure, SOPs, and ERP-style workflow logic, backed by working SQL and Google Apps Script.\n\nExperienced as a largely independent operator who builds pipeline, coordinates with internal teams, and documents what works. Fluent with AI tools to speed up research, analysis, and content production.",
   skills: [
-    "Business Development",
-    "Sales",
-    "Customer Relationship Management (CRM)",
-    "Digital Marketing",
-    "Growth Strategy",
-    "Workflow Optimization",
-    "Graphic Design",
-    "Business Process Improvement"
+    "B2B Business Development",
+    "CRM & Pipeline Structure",
+    "SQL & Reporting",
+    "Google Apps Script",
+    "ERP Workflow Logic & SOPs",
+    "Digital Marketing & Content Strategy",
+    "Brand & Visual Design",
+    "HR Consulting & Career Advisory"
   ],
   social: {
     instagram: "@aufapai",
@@ -364,207 +361,149 @@ export const LINKEDIN_ABOUT_DATA = {
   },
   experience: [
     {
+      role: "Business Development Supervisor, B2B",
+      company: "HOTs Trading",
+      period: "Jan 2026 - Present",
+      location: "Jakarta, Indonesia",
+      details: [
+        "Research and map B2B markets, buyers, and product opportunities for international trading, largely working as a solo operator in the division.",
+        "Manage prospect communication and run the inquiry-to-quotation process.",
+        "Review product, pricing, and operational information; identify gaps and coordinate follow-ups with internal stakeholders.",
+        "Structure market and inquiry data (CRM, tables, SQL) to support a more repeatable sales workflow and better decisions."
+      ]
+    },
+    {
+      role: "Digital Marketing / Creative",
+      company: "PT Bayarlah Apps Indonesia",
+      period: "Jan 2025 - Dec 2025",
+      location: "Indonesia",
+      details: [
+        "Planned and executed content across TikTok, Instagram, and other digital channels.",
+        "Built content workflows and reusable templates for consistent campaign production.",
+        "Monitored content performance and used engagement data to refine creative direction and messaging."
+      ]
+    },
+    {
+      role: "Freelance Business Systems, HR & Brand Consultant",
+      company: "Self-employed",
+      period: "Jan 2018 - Present",
+      location: "Remote",
+      details: [
+        "Provide business and HR consulting, career advisory, and brand design (logos, visual identities, packaging, marketing and apparel graphics).",
+        "Build lightweight operations tools for small organizations, including a school administration system with an admissions module and finance/operations starter workbooks.",
+        "Manage projects end to end: briefing, concept, revisions, delivery, and documentation."
+      ]
+    },
+    {
       role: "Business Development Manager",
-      company: "Hots Trading",
-      period: "January 2026 - Present",
-      location: "Kelurahan Penjaringan",
-      details: [
-        "Research market trends and competitor movements.",
-        "Build partnerships with traders, communities, affiliates, and strategic partners.",
-        "Handle outreach, pitching, and deal negotiations.",
-        "Collaborate with marketing and product teams on growth initiatives.",
-        "Track performance metrics and optimize strategies based on data."
-      ]
-    },
-    {
-      role: "Business Growth Consultant",
-      company: "Freelance (Self employed)",
-      period: "January 2024 - July 2026",
-      location: "Kota Bogor, Jawa Barat, Indonesia",
-      details: [
-        "Help businesses identify growth opportunities through market research, customer analysis, and competitor benchmarking.",
-        "Design and execute data-driven growth strategies to increase revenue, customer acquisition, and market reach.",
-        "Advise founders and management teams on business models, pricing strategies, go-to-market plans, and process optimization.",
-        "Support partnership development and strategic collaborations.",
-        "Monitor key performance indicators (KPIs) and provide actionable recommendations based on performance insights."
-      ]
-    },
-    {
-      role: "Digital Strategist",
-      company: "PT Bayarkilat Apps Indonesia",
-      period: "June 2025 - December 2025",
-      location: "Kota Bogor, Jawa Barat, Indonesia",
-      details: [
-        "Developed and implemented performance-driven digital marketing campaigns across Meta Ads and Google Ads.",
-        "Built a cohesive content strategy for multi-channel presence (Instagram, Tiktok, Blog, WhatsApp Broadcast), improving brand awareness and organic engagement.",
-        "Conducted market and competitor analysis to fine-tune product positioning and user targeting.",
-        "Collaborated with cross-functional teams (design, tech, CS) to optimize user journey from ad to onboarding.",
-        "Introduced data dashboards and simple funnel tracking to monitor and improve campaign effectiveness.",
-        "Initiated user education content to reduce bounce rates and increase app conversion (1 content for youtube reach 1% conversion).",
-        "Make more 10% conversion sales with Organic Social Media, in 2 months."
-      ]
-    },
-    {
-      role: "Desainer Grafis",
-      company: "Freelance",
-      period: "January 2018 - June 2025",
-      location: "Bogor, West Java, Indonesia",
-      details: [
-        "Designed visual identities and brand logos tailored to client needs across diverse industries.",
-        "Created custom merchandise designs, including apparel, stickers, packaging, and promotional items.",
-        "Collaborated with clients to develop consistent visual branding and enhance brand recognition.",
-        "Delivered production-ready assets with attention to print specifications and scalability.",
-        "Managed end-to-end design process, from concept development to final execution, while maintaining brand consistency."
-      ]
-    },
-    {
-      role: "Business Owner",
-      company: "Zero Cost Shop",
-      period: "October 2016 - June 2025",
-      location: "Kota Bogor, Jawa Barat, Indonesia",
-      details: [
-        "Oversaw day-to-day operations of an online store on Tokopedia, including product listings, pricing, and descriptions.",
-        "Developed promotional strategies and discount campaigns to increase sales and product visibility.",
-        "Handled inventory management, shipping logistics, and customer service.",
-        "Analyzed store performance using Tokopedia's analytics tools and optimized product keywords for search ranking.",
-        "Designed promotional materials including thumbnails, banners, and campaign visuals."
-      ]
-    },
-    {
-      role: "Manajer Pengembangan Bisnis",
       company: "Loekis.in",
-      period: "June 2021 - July 2024",
-      location: "Bogor",
+      period: "Jun 2021 - Aug 2023",
+      location: "Bogor, Indonesia",
       details: [
-        "Developed business systems and growth strategies to support brand expansion.",
-        "Conducted market research and trend analysis to design targeted marketing strategies.",
-        "Initiated B2B discussions and negotiated with partners, vendors, and collaborators to drive business opportunities.",
-        "Created detailed customer segmentation and proposed frameworks for new product launches.",
-        "Designed and implemented operational SOPs to improve internal efficiency and workflow.",
-        "Collaborated with content, design, and production teams to align business goals with marketing execution."
-      ]
-    },
-    {
-      role: "Liaison Officer Pertukaran Mahasiswa Merdeka 2",
-      company: "Kampus Merdeka",
-      period: "August 2022 - December 2022",
-      location: "Bogor, West Java, Indonesia",
-      details: [
-        "Assisted inbound exchange students from various regions across Indonesia during their academic and cultural immersion at IPB University.",
-        "Coordinated academic schedules, student logistics, and communication with lecturers and university staff.",
-        "Acted as a bridge between students and university stakeholders to ensure smooth execution of both academic and extracurricular activities.",
-        "Supported cultural exchange initiatives, including batik workshops and local heritage exploration.",
-        "Compiled periodic reports and provided feedback for program improvement."
+        "Supported brand growth through market research, competitor analysis, and business development initiatives.",
+        "Developed customer segmentation and frameworks for product launches and promotions.",
+        "Created and improved SOPs to strengthen internal workflows and consistency.",
+        "Coordinated content, design, and production so campaigns stayed aligned with brand objectives."
       ]
     },
     {
       role: "Content Manager",
       company: "Puffin Store ID",
-      period: "June 2018 - March 2020",
-      location: "Bogor, West Java, Indonesia",
+      period: "Jun 2018 - Mar 2020",
+      location: "Bogor, Indonesia",
       details: [
-        "Managed content distribution to online channels and social media platforms.",
-        "Used content management system to analyze user engagement and website traffic metrics.",
-        "Edited and sourced images and videos using Adobe Premiere and Adobe Photoshop.",
-        "Conceptualized, planned and executed original designs for Social Media."
+        "Planned social media content strategy and helped grow Instagram followers from approximately 500 to 8,000.",
+        "Scheduled content and reviewed analytics with Meta Business Suite.",
+        "Worked with design contributors to keep brand messaging and visuals consistent."
       ]
     },
     {
-      role: "Staff Intern",
-      company: "HepiPop",
-      period: "March 2018 - July 2018",
-      location: "Bogor, West Java, Indonesia",
+      role: "Owner / E-commerce Operations",
+      company: "Zero Cost Shop",
+      period: "Oct 2016 - Present",
+      location: "Bogor, Indonesia",
       details: [
-        "Supported brand merchandise operations and social media promotional campaigns."
-      ]
-    },
-    {
-      role: "Packaging Intern",
-      company: "CV. Multigrafika",
-      period: "August 2016 - October 2016",
-      location: "Bogor, West Java, Indonesia",
-      details: [
-        "Minimized waste and reduced volume of packaging materials used to prepare shipments.",
-        "Inspected incoming and outgoing shipments to verify accuracy and prevent errors.",
-        "Completed daily orders with expert picking and packing of shipments.",
-        "Reviewed orders by inspecting labeling, packaging and contents.",
-        "Measured product sizes, packaging equipment needed and packing options."
+        "Ran online marketplace operations: listings, pricing, customer service, and promotions.",
+        "Handled inventory coordination, logistics, product SEO, and campaign visuals."
       ]
     }
   ],
   education: [
     {
-      degree: "Bachelor of Business Administration - BBA",
-      major: "Business/Commerce, General",
-      school: "Institut Pertanian Bogor (IPB)",
-      period: "2018 - January 2025"
+      degree: "Bachelor's Degree, Business Administration",
+      major: "GPA 3.35 / 4.00",
+      school: "IPB University",
+      period: "2018 - 2025"
     },
     {
-      degree: "SMK (Vocational High School)",
-      major: "Intermedia / Multimedia",
-      school: "SMK TARUNA TERPADU 1",
+      degree: "Vocational High School (SMK)",
+      major: "Multimedia",
+      school: "SMK Taruna Terpadu 1",
       period: "2016 - 2018"
     }
   ],
   details: {
-    age: "25 years",
     website: "aufarafii.id",
-    email1: "aufatea1@gmail.com",
-    email2: "me@aufarafii.id",
-    phone: "+6287770050793",
-    location: "Jakarta Metropolitan Area / Bogor, Indonesia"
+    email: "aufatea1@gmail.com",
+    phone: "+62 877-7005-0793",
+    location: "Bogor / Jakarta, Indonesia",
+    languages: "Indonesian (Fluent), English (Limited Working Proficiency)"
   },
   portfolio_links: [
-    { label: "LinkedIn", url: "https://www.linkedin.com/in/aufa-hadibrata/" },
-    { label: "Personal Linktree", url: "https://linktr.ee/aufarh" },
-    { label: "Blog", url: "https://aufatea.my.id/" },
-    { label: "Instagram", url: "https://www.instagram.com/aufapai/" },
-    { label: "Tokopedia (Zero Cost Shop)", url: "https://www.tokopedia.com/zerocostshop" }
+    { label: "LinkedIn Profile", url: "https://www.linkedin.com/in/aufa-hadibrata/" },
+    { label: "Portfolio & Resume (Linktree)", url: "https://linktr.ee/aufarh" },
+    { label: "Personal Blog", url: "https://aufatea.my.id/" },
+    { label: "Instagram (@aufapai)", url: "https://www.instagram.com/aufapai/" },
+    { label: "Zero Cost Shop (Tokopedia)", url: "https://www.tokopedia.com/zerocostshop" }
   ],
   achievements: [
-    "Make more 10% conversion sales with Organic Social Media in 2 months at PT Bayarkilat Apps Indonesia",
-    "Educational YouTube video content reached 1% app conversion rate",
-    "Built and operated Zero Cost Shop on Tokopedia for 8+ years (2016-2025)",
-    "Grew Instagram brand reach from 500 to 8,000+ followers in <1 year",
-    "Liaison Officer Pertukaran Mahasiswa Merdeka 2 di IPB University"
+    "Built structured B2B market mapping, CRM, and SQL-backed inquiry-to-quotation pipeline at HOTs Trading",
+    "Cut operational workflow & administration time from 1 week to 3 days at Lare Music School",
+    "Automated 600+ certification dataset audit for a 5-star hotel in Jakarta from 2+ weeks down to 3 days",
+    "Grew Puffin Store ID Instagram followers from ~500 to 8,000 via structured content strategy",
+    "Graduated with Bachelor's Degree in Business Administration from IPB University (GPA 3.35/4.00)"
   ],
   section_order: ['profile', 'experience', 'education', 'skills', 'portfolio', 'details', 'achievements'],
   custom_skills: [
     {
-      category: "Core Strengths",
+      category: "Business Development & Sales",
       items: [
-        { name: "Sales & CRM", text: "CRM", bg: "#0D9488" },
-        { name: "Business Development", text: "BD", bg: "#7C3AED" },
-        { name: "Growth Strategy", text: "GS", bg: "#2563EB" },
-        { name: "Workflow Optimization", text: "WO", bg: "#EA580C" }
+        { name: "B2B Prospecting", text: "B2B", bg: "#1D4ED8" },
+        { name: "Market & Buyer Mapping", text: "MAP", bg: "#0F766E" },
+        { name: "Inquiry-to-Quotation", text: "I2Q", bg: "#0369A1" },
+        { name: "Competitive Analysis", text: "COMP", bg: "#4338CA" },
+        { name: "Pipeline Tracking", text: "PIPE", bg: "#047857" }
       ]
     },
     {
-      category: "Marketing & Growth",
+      category: "Systems & Operations",
       items: [
-        { name: "Meta Ads (FB/IG)", text: "Meta", bg: "#0081FB" },
-        { name: "Google Ads", text: "GAds", bg: "#4285F4" },
-        { name: "TikTok Marketing", text: "TT", bg: "#010101" },
-        { name: "WhatsApp Marketing", text: "WA", bg: "#25D366" },
-        { name: "Tokopedia Marketplace", text: "TP", bg: "#03AC0E" }
+        { name: "CRM Setup & Structure", text: "CRM", bg: "#0D9488" },
+        { name: "SQL (Tables & Reporting)", text: "SQL", bg: "#1E40AF" },
+        { name: "Google Apps Script", text: "GAS", bg: "#1A73E8" },
+        { name: "ERP Workflow Logic", text: "ERP", bg: "#B45309" },
+        { name: "SOP & Process Docs", text: "SOP", bg: "#374151" },
+        { name: "Google Workspace / Notion / Trello", text: "OPS", bg: "#4F46E5" }
       ]
     },
     {
-      category: "Design & Multimedia",
+      category: "Marketing & Creative",
       items: [
-        { name: "Adobe Photoshop", text: "Ps", bg: "#31A8FF" },
-        { name: "Adobe Illustrator", text: "Ai", bg: "#FF9A00" },
-        { name: "Adobe InDesign", text: "Id", bg: "#FF3366" },
-        { name: "Adobe Premiere Pro", text: "Pr", bg: "#9999FF" },
-        { name: "Adobe After Effects", text: "Ae", bg: "#9999FF" },
-        { name: "Canva", text: "Cn", bg: "#00D4AA" }
+        { name: "Content Strategy & Meta Suite", text: "META", bg: "#0081FB" },
+        { name: "TikTok & Instagram Growth", text: "SOC", bg: "#111827" },
+        { name: "Adobe Photoshop", text: "Ps", bg: "#001E36" },
+        { name: "Adobe Illustrator", text: "Ai", bg: "#330000" },
+        { name: "Adobe Premiere Pro", text: "Pr", bg: "#00005B" },
+        { name: "Figma / Canva / CapCut", text: "UI", bg: "#0F766E" }
       ]
     },
     {
-      category: "Languages",
+      category: "Consulting & Languages",
       items: [
-        { name: "Indonesian (Native or Bilingual)", text: "ID", bg: "#DC2626" },
-        { name: "English (Professional Working)", text: "EN", bg: "#1D4ED8" }
+        { name: "Business Flow Optimization", text: "FLOW", bg: "#C2410C" },
+        { name: "HR Consulting & Career Advisory", text: "HR", bg: "#7C3AED" },
+        { name: "Indonesian (Fluent)", text: "ID", bg: "#DC2626" },
+        { name: "English (Writing & Presentations)", text: "EN", bg: "#1D4ED8" }
       ]
     }
   ],
@@ -845,15 +784,23 @@ Booklet profil perusahaan StarTech tampil berstandar internasional, dengan bahas
 ];
 
 export const portfolioStore = {
-  async getAll() {
-    const res = await apiFetch(API.portfolio);
+  async getAll(includeDrafts = false) {
+    const url = includeDrafts ? `${API.portfolio}?includeDrafts=1` : API.portfolio;
+    const res = await apiFetch(url);
     if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
       return res.data;
     }
     return DEFAULT_PORTFOLIO;
   },
+  async getFeatured() {
+    const res = await apiFetch(API.portfolioFeatured);
+    if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+      return res.data;
+    }
+    return DEFAULT_PORTFOLIO.slice(0, 5);
+  },
   async getById(id) {
-    const res = await apiFetch(`${API.portfolio}?id=${id}`);
+    const res = await apiFetch(`${API.portfolio}?id=${encodeURIComponent(id)}`);
     if (res.ok && res.data && !res.data.error) {
       return res.data;
     }
@@ -867,15 +814,47 @@ export const portfolioStore = {
     return DEFAULT_PORTFOLIO.filter(p => p.category === cat);
   },
   async save(project) {
-    if (project.id && project.id !== 'new') {
+    if (project.id && project.id !== 'new' && typeof project.id === 'number') {
       const res = await apiFetch(`${API.portfolio}?id=${project.id}`, 'PUT', project);
       return res.ok;
-    } else {
-      const res = await apiFetch(API.portfolio, 'POST', project);
-      return res.ok;
     }
+    const res = await apiFetch(API.portfolio, 'POST', project);
+    return res.ok;
   },
   async delete(id) {
-    await apiFetch(`${API.portfolio}?id=${id}`, 'DELETE');
+    const res = await apiFetch(`${API.portfolio}?id=${encodeURIComponent(id)}`, 'DELETE');
+    return res.ok;
   }
+};
+
+// ─── MEDIA UPLOAD (VERCEL BLOB) ─────────────────────
+export const mediaStore = {
+  async uploadImage(file) {
+    if (!file) return { ok: false, error: 'Pilih file gambar terlebih dahulu' };
+    if (file.size > 5 * 1024 * 1024) {
+      return { ok: false, error: 'Ukuran gambar maksimal 5MB' };
+    }
+    const base64Data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        resolve(result.includes(',') ? result.split(',')[1] : result);
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+      reader.readAsDataURL(file);
+    });
+
+    const res = await apiFetch(API.upload, 'POST', {
+      filename: file.name,
+      contentType: file.type,
+      base64Data,
+    });
+    if (res.ok && res.data?.url) {
+      return { ok: true, url: res.data.url };
+    }
+    return {
+      ok: false,
+      error: res.data?.error || 'Gagal mengunggah gambar. Pastikan Vercel Blob aktif atau paste URL gambar.',
+    };
+  },
 };

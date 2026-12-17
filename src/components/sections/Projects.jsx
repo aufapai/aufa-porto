@@ -1,97 +1,253 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { animate, stagger } from 'animejs';
+import { portfolioStore } from '../../utils/adminStore';
+import { useAnimeScope } from '../../hooks/useAnimeScope';
+import XpWindow from '../xp/XpWindow';
+
+const CATEGORIES = [
+  { id: 'all', label: 'All Files', path: 'All' },
+  { id: 'business', label: 'Business & Systems', path: 'Business' },
+  { id: 'graphic-design', label: 'Graphic Design', path: 'GraphicDesign' },
+  { id: 'digital-marketing', label: 'Digital Marketing', path: 'DigitalMarketing' },
+  { id: 'ui-ux', label: 'UI/UX', path: 'UI_UX' },
+  { id: 'streetwear', label: 'Streetwear', path: 'Streetwear' },
+];
 
 const Projects = () => {
-    // Aggregated featured projects from Business, Graphic, and Streetwear
-    const featuredProjects = [
-        {
-            title: "Zero Cost Shop",
-            category: "Business",
-            description: "Owner of independent online store with B2B success and 45+ Omzet.",
-            tags: ["Business", "E-commerce"],
-            link: "/business",
-            image: "/images/project-business.jpg"
-        },
-        {
-            title: "Puffin Store ID Visuals",
-            category: "Graphic Design",
-            description: "High-engagement social media campaigns and visual identity.",
-            tags: ["Graphic Design", "Social Media"],
-            link: "/graphic-design",
-            image: "/images/project-design.jpg"
-        },
-        {
-            title: "Streetwear Collection",
-            category: "Fashion",
-            description: "Urban aesthetic clothing line designs and mockups, Best Seller collection.",
-            tags: ["Streetwear", "Fashion Design"],
-            link: "/streetwear",
-            image: "/images/project-streetwear.jpg"
-        },
-        {
-            title: "UI/UX & Enterprise System",
-            category: "Product Design",
-            description: "Optimization of Enterprise Management Systems and User Interface Design.",
-            tags: ["UI/UX", "System Optimization"],
-            link: "/ui-ux",
-            image: "/images/project-uiux.jpg"
-        }
-    ];
+  const [projects, setProjects] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-    return (
-        <section id="projects" className="py-24 bg-dark-bg">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <header className="text-center mb-16">
-                    <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6">
-                        Featured <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-secondary-400">Works</span>
-                    </h2>
-                    <p className="text-dark-muted text-lg max-w-2xl mx-auto">
-                        A glimpse into my portfolio across business development, graphic design, and fashion.
-                    </p>
-                </header>
+  const loadProjects = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await portfolioStore.getAll();
+      setProjects(Array.isArray(data) ? data : []);
+    } catch {
+      setError('Gagal memuat daftar portofolio dari database.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                    {featuredProjects.map((project, idx) => (
-                        <Link to={project.link} key={idx} className="block group h-full">
-                            <div className="bg-dark-card rounded-2xl overflow-hidden border border-white/5 hover:border-primary-500/50 transition-all hover:-translate-y-2 h-full flex flex-col">
-                                <div className="h-48 relative overflow-hidden">
-                                    <img
-                                        src={project.image}
-                                        alt={project.title}
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-dark-card to-transparent opacity-60"></div>
-                                </div>
-                                <div className="p-6 flex-1 flex flex-col">
-                                    <div className="flex flex-wrap gap-2 mb-4">
-                                        {project.tags.map(tag => (
-                                            <span key={tag} className="text-[10px] font-bold uppercase tracking-wider text-primary-400 bg-primary-500/10 px-2 py-1 rounded-md">
-                                                {tag}
-                                            </span>
-                                        ))}
-                                    </div>
-                                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-primary-400 transition-colors">{project.title}</h3>
-                                    <p className="text-dark-muted text-sm mb-4 flex-1">{project.description}</p>
-                                    <div className="mt-auto flex items-center text-white text-sm font-medium group-hover:text-primary-400 transition-colors">
-                                        View Details <span className="ml-2">→</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </Link>
-                    ))}
-                </div>
+  useEffect(() => {
+    loadProjects();
+  }, []);
 
-                <div className="text-center mt-12">
-                    <p className="text-dark-muted mb-4">Explore more in the full portfolio</p>
-                    <div className="flex justify-center gap-4">
-                        <Link to="/business" className="text-white hover:text-primary-400 underline">Business</Link>
-                        <Link to="/graphic-design" className="text-white hover:text-primary-400 underline">Graphic</Link>
-                        <Link to="/streetwear" className="text-white hover:text-primary-400 underline">Streetwear</Link>
-                    </div>
-                </div>
+  const filtered = useMemo(() => {
+    if (activeCategory === 'all') return projects;
+    return projects.filter((p) => p.category === activeCategory);
+  }, [projects, activeCategory]);
+
+  const flagship = filtered[0] || null;
+  const restProjects = filtered.slice(1, 9);
+
+  const listRef = useAnimeScope(() => {
+    if (loading || filtered.length === 0) return;
+    animate('.project-anim', {
+      opacity: [0, 1],
+      y: [14, 0],
+      duration: 380,
+      ease: 'outExpo',
+      delay: stagger(35),
+    });
+  }, [activeCategory, loading, filtered.length]);
+
+  const activePath = CATEGORIES.find((c) => c.id === activeCategory)?.path || 'All';
+
+  const getProjectLink = (project) => `/portfolio/${project.slug || project.id}`;
+
+  const getSummary = (project) => {
+    const raw = project.summary || project.description || '';
+    return raw.replace(/[#*_`>-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 170);
+  };
+
+  return (
+    <section id="projects" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto" ref={listRef}>
+        <XpWindow
+          title="Portfolio Explorer - Selected Works & Case Studies"
+          subtitle={`C:\\Aufa\\Portfolio\\${activePath}`}
+          menuItems={['File', 'Edit', 'View', 'Favorites', 'Tools']}
+          statusLeft={`${filtered.length} object(s) | Live from Neon Postgres`}
+          statusRight="My Computer"
+        >
+          {/* Classic XP Address Bar + Category Toolbar */}
+          <div className="px-4 sm:px-6 py-3 bg-elevated border-b border-line space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <span className="font-mono text-xs text-muted shrink-0">Address:</span>
+              <div className="flex-1 px-3 py-1.5 rounded bg-surface border border-line font-mono text-xs text-ink truncate">
+                C:\Aufa\Portfolio\{activePath}
+              </div>
             </div>
-        </section>
-    );
+
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="tablist"
+              aria-label="Filter kategori portofolio"
+            >
+              {CATEGORIES.map((cat) => {
+                const selected = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`min-h-[38px] px-3 py-1.5 rounded text-xs font-bold border transition-colors ${
+                      selected
+                        ? 'aero-btn'
+                        : 'aero-btn-secondary hover:border-accent'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-8 bg-surface">
+            {/* Loading State (R-27) */}
+            {loading && (
+              <div className="py-12 font-mono text-sm text-muted">
+                Memuat proyek dari Neon Postgres...
+              </div>
+            )}
+
+            {/* Error State (R-27) */}
+            {!loading && error && (
+              <div className="p-5 rounded border border-line bg-elevated flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <p className="text-sm text-ink">{error}</p>
+                <button
+                  type="button"
+                  onClick={loadProjects}
+                  className="aero-btn min-h-[40px] px-4 py-2 text-xs font-bold"
+                >
+                  Muat Ulang
+                </button>
+              </div>
+            )}
+
+            {/* Empty State (R-27) */}
+            {!loading && !error && filtered.length === 0 && (
+              <div className="p-6 rounded border border-line bg-elevated space-y-3">
+                <p className="text-base font-bold text-ink">
+                  Belum ada proyek di folder kategori ini.
+                </p>
+                <p className="text-sm text-muted">
+                  Pilih folder lain atau tambahkan proyek baru dari Admin Panel (/z8admin).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory('all')}
+                  className="aero-btn-secondary min-h-[40px] px-4 py-2 text-xs font-semibold"
+                >
+                  Tampilkan Semua Proyek
+                </button>
+              </div>
+            )}
+
+            {/* Flagship Featured Project */}
+            {!loading && !error && flagship && (
+              <div className="project-anim grid grid-cols-1 lg:grid-cols-12 rounded-md overflow-hidden border-2 border-line bg-elevated">
+                <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto overflow-hidden border-b lg:border-b-0 lg:border-r border-line bg-surface">
+                  <img
+                    src={flagship.cover_image || flagship.image_url || '/images/project-business.jpg'}
+                    alt={flagship.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-between gap-4 bg-surface">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between font-mono text-xs">
+                      <span className="font-bold text-accent">01 / FEATURED CASE STUDY</span>
+                      <span className="text-muted uppercase">{flagship.category}</span>
+                    </div>
+                    <h3 className="font-display font-extrabold text-2xl sm:text-3xl text-ink leading-snug">
+                      {flagship.title}
+                    </h3>
+                    <p className="text-sm sm:text-base text-muted leading-relaxed">
+                      {getSummary(flagship)}
+                    </p>
+                    {Array.isArray(flagship.tools) && flagship.tools.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {flagship.tools.slice(0, 4).map((tool) => (
+                          <span
+                            key={tool}
+                            className="px-2.5 py-1 rounded bg-elevated border border-line text-xs font-mono text-ink"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs text-muted">
+                      {flagship.status_label || 'Verified Case Study'}
+                    </span>
+                    <Link
+                      to={getProjectLink(flagship)}
+                      className="aero-btn min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-bold"
+                    >
+                      Buka Detail
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Clean Readable Project Grid */}
+            {!loading && !error && restProjects.length > 0 && (
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {restProjects.map((project, idx) => (
+                  <Link
+                    key={project.id || project.slug}
+                    to={getProjectLink(project)}
+                    className="project-anim group rounded-md overflow-hidden border border-line bg-elevated hover:border-accent transition-colors flex flex-col"
+                  >
+                    <div className="aspect-[16/10] overflow-hidden border-b border-line bg-surface">
+                      <img
+                        src={project.cover_image || project.image_url || '/images/project-business.jpg'}
+                        alt={project.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="p-4 flex-1 flex flex-col justify-between gap-3 bg-surface">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between font-mono text-[11px] text-muted">
+                          <span className="text-accent font-bold">
+                            {String(idx + 2).padStart(2, '0')}
+                          </span>
+                          <span className="uppercase">{project.category}</span>
+                        </div>
+                        <h3 className="font-display font-bold text-base text-ink group-hover:text-accent transition-colors leading-snug">
+                          {project.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-muted line-clamp-2 leading-relaxed">
+                          {getSummary(project)}
+                        </p>
+                      </div>
+                      <div className="pt-2 border-t border-line flex items-center justify-between font-mono text-[11px]">
+                        <span className="text-muted">{project.status_label || 'Case Study'}</span>
+                        <span className="text-accent font-semibold">Open</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </XpWindow>
+      </div>
+    </section>
+  );
 };
 
 export default Projects;

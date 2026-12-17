@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { animate, onScroll } from 'animejs';
 import { portfolioStore } from '../utils/adminStore';
+import { useAnimeScope } from '../hooks/useAnimeScope';
+import { usePageMeta } from '../hooks/usePageMeta';
+import XpWindow from '../components/xp/XpWindow';
 
-/**
- * Simple parser to render project description with basic formatting (paragraphs and bold text)
- */
 const renderDescription = (text) => {
   if (!text) return null;
-  
+
   const lines = text.split('\n');
   const elements = [];
   let listBuffer = [];
@@ -16,8 +17,10 @@ const renderDescription = (text) => {
   const flushList = () => {
     if (listBuffer.length > 0) {
       elements.push(
-        <ul key={key++} className="list-disc list-inside space-y-2 mb-6 text-gray-300">
-          {listBuffer.map((item, i) => <li key={i}>{item}</li>)}
+        <ul key={key++} className="list-disc pl-5 space-y-2 mb-6 text-muted">
+          {listBuffer.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
         </ul>
       );
       listBuffer = [];
@@ -26,18 +29,45 @@ const renderDescription = (text) => {
 
   lines.forEach((line) => {
     const trimmed = line.trim();
-    if (!trimmed) { flushList(); return; }
-    if (trimmed.startsWith('## ')) { flushList(); elements.push(<h2 key={key++} className="text-2xl font-bold text-white mt-10 mb-4">{trimmed.slice(3)}</h2>); return; }
-    if (trimmed.startsWith('### ')) { flushList(); elements.push(<h3 key={key++} className="text-xl font-semibold text-primary-400 mt-8 mb-3">{trimmed.slice(4)}</h3>); return; }
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) { listBuffer.push(trimmed.slice(2)); return; }
+    if (!trimmed) {
+      flushList();
+      return;
+    }
+    if (trimmed.startsWith('## ')) {
+      flushList();
+      elements.push(
+        <h2 key={key++} className="font-display font-bold text-2xl text-ink mt-10 mb-4">
+          {trimmed.slice(3)}
+        </h2>
+      );
+      return;
+    }
+    if (trimmed.startsWith('### ')) {
+      flushList();
+      elements.push(
+        <h3 key={key++} className="font-display font-bold text-lg text-accent mt-8 mb-3">
+          {trimmed.slice(4)}
+        </h3>
+      );
+      return;
+    }
+    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+      listBuffer.push(trimmed.slice(2));
+      return;
+    }
 
     flushList();
     const parts = trimmed.split(/(\*\*[^*]+\*\*)/g);
     elements.push(
-      <p key={key++} className="text-gray-300 mb-5 leading-relaxed">
-        {parts.map((part, i) => part.startsWith('**') && part.endsWith('**') 
-          ? <strong key={i} className="text-white font-semibold">{part.slice(2, -2)}</strong> 
-          : part
+      <p key={key++} className="text-muted mb-5 leading-relaxed">
+        {parts.map((part, i) =>
+          part.startsWith('**') && part.endsWith('**') ? (
+            <strong key={i} className="text-ink font-semibold">
+              {part.slice(2, -2)}
+            </strong>
+          ) : (
+            part
+          )
         )}
       </p>
     );
@@ -47,22 +77,12 @@ const renderDescription = (text) => {
   return elements;
 };
 
-const getCategoryDetails = (cat) => {
-  const c = (cat || '').toLowerCase();
-  switch (c) {
-    case 'graphic-design':
-      return { label: 'Graphic Design', gradient: 'from-pink-500 to-purple-500', text: 'text-pink-400', bg: 'bg-pink-500/20' };
-    case 'digital-marketing':
-      return { label: 'Digital Marketing', gradient: 'from-blue-500 to-indigo-500', text: 'text-blue-400', bg: 'bg-blue-500/20' };
-    case 'ui-ux':
-      return { label: 'UI/UX Design', gradient: 'from-cyan-500 to-teal-500', text: 'text-cyan-400', bg: 'bg-cyan-500/20' };
-    case 'business':
-      return { label: 'Business & Strategy', gradient: 'from-amber-500 to-orange-500', text: 'text-amber-400', bg: 'bg-amber-500/20' };
-    case 'streetwear':
-      return { label: 'Streetwear Design', gradient: 'from-violet-500 to-fuchsia-500', text: 'text-violet-400', bg: 'bg-violet-500/20' };
-    default:
-      return { label: cat || 'Project', gradient: 'from-primary-500 to-secondary-500', text: 'text-primary-400', bg: 'bg-primary-500/20' };
-  }
+const CATEGORY_LABELS = {
+  'graphic-design': 'Graphic Design',
+  'digital-marketing': 'Digital Marketing',
+  'ui-ux': 'UI/UX & Systems',
+  business: 'Business & Strategy',
+  streetwear: 'Streetwear',
 };
 
 const ProjectDetail = () => {
@@ -71,105 +91,168 @@ const ProjectDetail = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadProject = async () => {
-      try {
-        const data = await portfolioStore.getById(id);
-        setProject(data);
-      } catch (err) {
-        console.warn('Failed to load project details:', err);
-      }
-      setLoading(false);
+    let active = true;
+    portfolioStore
+      .getById(id)
+      .then((data) => {
+        if (active) setProject(data);
+      })
+      .catch(() => {
+        if (active) setProject(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
     };
-    loadProject();
   }, [id]);
+
+  const articleRef = useAnimeScope(() => {
+    if (loading || !project) return;
+    animate('.reading-progress', {
+      scaleX: [0, 1],
+      ease: 'linear',
+      autoplay: onScroll({
+        target: '#project-body',
+        enter: 'top top',
+        leave: 'bottom bottom',
+        sync: true,
+      }),
+    });
+  }, [loading, project]);
+
+  const projectTitle = project?.title || 'Portfolio Case Study';
+  const projectDesc = (project?.summary || project?.description || '')
+    .replace(/[#*_`>-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+
+  usePageMeta({
+    title: projectTitle,
+    description:
+      projectDesc ||
+      'Studi kasus B2B Business Development, Systems & Operations (CRM, SQL, ERP), Digital Marketing, dan Brand Design oleh Aufa Rafii Hadibrata.',
+    path: `/portfolio/${project?.slug || id}`,
+    image: project?.cover_image || project?.image_url || '/images/aufa-batik-laptop.jpg',
+    type: 'article',
+    jsonLd: project
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: project.title,
+          description: projectDesc,
+          genre: project.category,
+          keywords: Array.isArray(project.tools) ? project.tools.join(', ') : project.category,
+          image: project.cover_image || project.image_url || 'https://aufarafii.id/images/aufa-batik-laptop.jpg',
+          author: { '@id': 'https://aufarafii.id/#person' },
+          url: `https://aufarafii.id/portfolio/${project.slug || id}`,
+        }
+      : null,
+  });
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-bg flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-2 border-primary-400 border-t-transparent rounded-full" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center pt-16">
+        <p className="font-mono text-sm text-muted">Memuat detail studi kasus...</p>
       </div>
     );
   }
 
   if (!project) {
     return (
-      <div className="pt-24 pb-12 min-h-screen bg-dark-bg text-white text-center">
-        <div className="max-w-xl mx-auto px-4">
-          <p className="text-6xl mb-4">🎨</p>
-          <h1 className="text-3xl font-bold mb-4">Project Not Found</h1>
-          <p className="text-dark-muted mb-8">The portfolio project you're looking for doesn't exist or has been removed.</p>
-          <Link to="/" className="px-6 py-3 bg-primary-500 rounded-xl text-white font-medium hover:bg-primary-600 transition-colors">
-            ← Back to Home
+      <div className="pt-32 pb-20 min-h-screen bg-canvas text-ink">
+        <div className="max-w-xl mx-auto px-4 space-y-4">
+          <div className="font-mono text-xs text-muted">404 / NOT FOUND</div>
+          <h1 className="font-display font-extrabold text-3xl">Proyek tidak ditemukan</h1>
+          <p className="text-sm text-muted">
+            Studi kasus yang kamu cari tidak tersedia atau sudah dihapus dari database.
+          </p>
+          <Link
+            to="/"
+            className="min-h-[44px] inline-flex items-center px-5 py-2.5 bg-accent text-accent-ink font-mono text-xs font-semibold"
+          >
+            Kembali ke Beranda
           </Link>
         </div>
       </div>
     );
   }
 
-  const catDetails = getCategoryDetails(project.category);
-  const backLink = `/${project.category}`;
+  const categoryLabel = CATEGORY_LABELS[project.category] || project.category || 'Project';
+  const coverImg = project.cover_image || project.image_url;
+  const bodyContent = project.content_md || project.description || project.summary;
 
   return (
-    <article className="pt-28 pb-20 min-h-screen bg-dark-bg text-white relative overflow-hidden">
-      {/* Background blobs */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-        <div className={`absolute top-[-10%] left-[-10%] w-[400px] h-[400px] bg-gradient-to-br ${catDetails.gradient} rounded-full mix-blend-screen filter blur-[120px] opacity-10`} />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] bg-violet-600/10 rounded-full mix-blend-screen filter blur-[120px] opacity-10" />
+    <article ref={articleRef} className="pt-20 pb-20 min-h-screen px-4 sm:px-6 lg:px-8 relative">
+      {/* Scroll-linked reading progress bar */}
+      <div className="fixed top-14 left-0 right-0 h-1 bg-line/60 z-30">
+        <div className="reading-progress h-full bg-accent origin-left scale-x-0" />
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="mb-8">
-          <Link 
-            to={backLink} 
-            className="inline-flex items-center text-sm text-dark-muted hover:text-white transition-colors bg-white/5 border border-white/10 px-4 py-2 rounded-xl"
-          >
-            ← Back to {catDetails.label}
-          </Link>
-        </div>
-
-        <header className="mb-10 text-center md:text-left">
-          <span className={`px-4 py-1.5 ${catDetails.bg} ${catDetails.text} rounded-full text-xs font-bold uppercase tracking-wider mb-4 inline-block border border-white/5`}>
-            {catDetails.label}
-          </span>
-          <h1 className="text-3xl md:text-5xl font-display font-bold mb-6 leading-tight">
-            {project.title}
-          </h1>
-        </header>
-
-        {project.image_url && (
-          <div className="aspect-[16/9] w-full rounded-2xl overflow-hidden mb-12 shadow-2xl border border-white/5 bg-dark-card">
-            <img src={project.image_url} alt={project.title} className="w-full h-full object-cover" />
+      <div id="project-body" className="max-w-4xl mx-auto">
+        <XpWindow
+          title={`${project.title} - Case Study Viewer`}
+          subtitle={`C:\\Aufa\\Portfolio\\${project.category || 'project'}`}
+          menuItems={['File', 'Edit', 'View', 'Help']}
+          statusLeft={project.status_label || 'Verified Case Study'}
+          statusRight={categoryLabel}
+          bodyClassName="p-6 sm:p-10"
+        >
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <Link
+              to={`/${project.category || 'business'}`}
+              className="aero-btn-secondary min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-bold"
+            >
+              Kembali ke {categoryLabel}
+            </Link>
+            {project.status_label && (
+              <span className="font-mono text-xs text-accent font-semibold">{project.status_label}</span>
+            )}
           </div>
-        )}
 
-        <div className="bg-dark-card/50 backdrop-blur-md rounded-3xl border border-white/5 p-6 md:p-10 shadow-xl mb-10">
-          <div className="prose prose-invert prose-lg max-w-none">
-            {renderDescription(project.description)}
-          </div>
+          <header className="pb-6 border-b border-line space-y-3">
+            <div className="font-mono text-xs text-accent font-semibold uppercase">{categoryLabel}</div>
+            <h1 className="font-display font-extrabold text-3xl sm:text-4xl leading-tight tracking-tight text-ink">
+              {project.title}
+            </h1>
+            {Array.isArray(project.tools) && project.tools.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {project.tools.map((tool) => (
+                  <span key={tool} className="px-2.5 py-1 rounded text-xs font-mono border border-line bg-elevated text-ink">
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {coverImg && (
+            <div className="my-8 aspect-[16/9] w-full rounded overflow-hidden border border-line bg-elevated">
+              <img src={coverImg} alt={project.title} className="w-full h-full object-cover" />
+            </div>
+          )}
+
+          <div className="max-w-none">{renderDescription(bodyContent)}</div>
 
           {project.external_link && (
-            <div className="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="mt-8 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-white font-bold text-lg mb-1">Interested in this project?</h3>
-                <p className="text-dark-muted text-sm">Explore the live project website or external resources.</p>
+                <h3 className="font-display font-bold text-lg text-ink">Tautan Proyek</h3>
+                <p className="text-sm text-muted">Lihat demo langsung atau referensi eksternal proyek ini.</p>
               </div>
-              <a 
-                href={project.external_link} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className={`px-6 py-3 bg-gradient-to-r ${catDetails.gradient} text-white font-bold rounded-xl hover:shadow-lg transition-all transform hover:-translate-y-0.5 whitespace-nowrap`}
+              <a
+                href={project.external_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="aero-btn min-h-[42px] inline-flex items-center justify-center px-6 py-2.5 text-xs font-bold"
               >
-                Visit Project Website ↗
+                Buka Tautan
               </a>
             </div>
           )}
-        </div>
-
-        <div className="flex justify-center mt-12">
-          <Link to="/" className="text-sm text-dark-muted hover:text-white transition-colors flex items-center gap-2">
-            🏡 Back to Home
-          </Link>
-        </div>
+        </XpWindow>
       </div>
     </article>
   );

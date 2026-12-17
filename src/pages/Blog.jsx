@@ -1,133 +1,139 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { animate, stagger } from 'animejs';
 import { blogStore } from '../utils/adminStore';
+import { useAnimeScope } from '../hooks/useAnimeScope';
+import { usePageMeta } from '../hooks/usePageMeta';
+import XpWindow from '../components/xp/XpWindow';
 
 const Blog = () => {
-    const [posts, setPosts] = useState([]);
-    const [loading, setLoading] = useState(true);
+  usePageMeta({
+    title: 'Blog & Field Notes - Business Systems, B2B & Digital Marketing',
+    description:
+      'Artikel dan studi kasus nyata dari Aufa Rafii Hadibrata seputar B2B business development, CRM, SQL, Google Apps Script, otomasi SOP, dan pemasaran digital.',
+    path: '/blog',
+  });
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        // Fetch published posts from PHP API → MySQL database
-        const loadPosts = async () => {
-            try {
-                const data = await blogStore.getPublished();
-                setPosts(data);
-            } catch (err) {
-                console.warn('Failed to load posts:', err);
-            }
-            setLoading(false);
-        };
-        loadPosts();
-    }, []);
+  useEffect(() => {
+    blogStore
+      .getPublished()
+      .then((data) => setPosts(Array.isArray(data) ? data : []))
+      .catch(() => setPosts([]))
+      .finally(() => setLoading(false));
+  }, []);
 
-    if (loading) {
-        return (
-            <section className="pt-24 pb-12 min-h-screen bg-dark-bg flex items-center justify-center">
-                <div className="animate-spin w-8 h-8 border-2 border-primary-400 border-t-transparent rounded-full" />
-            </section>
-        );
-    }
+  const listRef = useAnimeScope(() => {
+    if (loading || posts.length === 0) return;
+    animate('.blog-item', {
+      opacity: [0, 1],
+      y: [18, 0],
+      duration: 460,
+      ease: 'outExpo',
+      delay: stagger(55),
+    });
+  }, [loading, posts.length]);
 
-    return (
-        <section className="pt-24 pb-12 min-h-screen bg-dark-bg">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <header className="text-center mb-16">
-                    <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-6">
-                        Thoughts & <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-secondary-400">Stories</span>
-                    </h1>
-                    <p className="text-dark-muted text-lg">
-                        Insights on business transformation, digital marketing, and the journey of entrepreneurship.
-                    </p>
-                </header>
+  return (
+    <section ref={listRef} className="pt-20 pb-20 min-h-screen px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
+        <XpWindow
+          title="Blog_Reader.exe - All Articles & Case Write-ups"
+          subtitle="C:\Aufa\Blog"
+          menuItems={['File', 'View', 'Bookmarks', 'Help']}
+          statusLeft={`${posts.length} article(s) available`}
+          statusRight="Neon Postgres"
+          bodyClassName="p-6 sm:p-10"
+        >
+          <header className="pb-6 border-b border-line space-y-2">
+            <div className="font-mono text-xs text-accent font-semibold">WRITING &amp; CASE STUDIES</div>
+            <h1 className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-ink">
+              Blog &amp; Catatan Lapangan
+            </h1>
+            <p className="text-sm sm:text-base text-muted max-w-2xl">
+              Catatan langsung tentang transformasi bisnis, sistem operasional, pemasaran digital,
+              dan eksperimen proyek.
+            </p>
+          </header>
 
-                <div className="space-y-12">
-                    {posts.map((post, index) => (
-                        <Link
-                            key={post.id}
-                            to={`/blog/${post.slug || post.id}`}
-                            className="block"
-                        >
-                            <article className="bg-dark-card rounded-2xl overflow-hidden border border-white/5 hover:border-primary-500/30 transition-all group">
-                                {index === 0 && (post.coverImage || post.cover_image) ? (
-                                    <>
-                                        <div className="aspect-video w-full overflow-hidden relative">
-                                            <img
-                                                src={post.coverImage || post.cover_image}
-                                                alt={post.title}
-                                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-dark-card to-transparent opacity-80"></div>
-                                            <div className="absolute bottom-0 left-0 p-8">
-                                                <span className="px-3 py-1 bg-primary-500/20 text-primary-400 rounded-full text-xs font-bold uppercase tracking-wider mb-3 inline-block">
-                                                    {post.category}
-                                                </span>
-                                                <h2 className="text-2xl md:text-3xl font-bold text-white mb-2 leading-tight">
-                                                    {post.title}
-                                                </h2>
-                                                <p className="text-white/80 line-clamp-2">
-                                                    {post.excerpt}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="p-8">
-                                            <div className="prose prose-invert max-w-none text-dark-muted">
-                                                <p>{post.excerpt}</p>
-                                            </div>
-                                            <div className="mt-6 flex items-center justify-between">
-                                                <span className="text-sm text-dark-muted">
-                                                    {formatDate(post)} • {post.readTime || post.read_time}
-                                                </span>
-                                                <span className="text-primary-400 font-medium hover:text-primary-300 transition-colors">
-                                                    Read Full Story →
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </>
-                                ) : (
-                                    <div className="p-8">
-                                        <span className="px-3 py-1 bg-secondary-500/20 text-secondary-400 rounded-full text-xs font-bold uppercase tracking-wider mb-4 inline-block">
-                                            {post.category}
-                                        </span>
-                                        <h2 className="text-2xl font-bold text-white mb-4">
-                                            {post.title}
-                                        </h2>
-                                        <p className="text-dark-muted mb-6">
-                                            {post.excerpt}
-                                        </p>
-                                        <div className="flex items-center gap-4">
-                                            <div className="h-10 w-10 rounded-full bg-white/10 overflow-hidden">
-                                                <img src="/images/profile-about.png" alt={post.author} className="w-full h-full object-cover" />
-                                            </div>
-                                            <div>
-                                                <p className="text-white text-sm font-medium">{post.author}</p>
-                                                <p className="text-dark-muted text-xs">{formatDate(post)}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </article>
-                        </Link>
-                    ))}
+        {loading && (
+          <div className="py-16 font-mono text-sm text-muted">Memuat daftar artikel...</div>
+        )}
 
-                    {posts.length === 0 && (
-                        <div className="text-center py-20">
-                            <p className="text-4xl mb-4">📝</p>
-                            <p className="text-dark-muted text-lg">No blog posts yet. Check back soon!</p>
-                        </div>
+        {!loading && posts.length === 0 && (
+          <div className="my-12 p-8 border border-line bg-surface space-y-2">
+            <p className="font-semibold text-ink">Belum ada artikel yang dipublikasikan.</p>
+            <p className="text-sm text-muted">
+              Artikel baru yang dibuat melalui Admin Panel akan langsung tampil di sini.
+            </p>
+          </div>
+        )}
+
+        {!loading && posts.length > 0 && (
+          <div className="mt-10 space-y-6">
+            {posts.map((post, idx) => {
+              const cover = post.coverImage || post.cover_image;
+              return (
+                <Link
+                  key={post.id || post.slug}
+                  to={`/blog/${post.slug || post.id}`}
+                  className="blog-item group block border border-line bg-surface hover:border-accent transition-colors"
+                >
+                  <article className="grid grid-cols-1 md:grid-cols-12">
+                    {cover && (
+                      <div className="md:col-span-5 aspect-[16/10] md:aspect-auto overflow-hidden border-b md:border-b-0 md:border-r border-line bg-elevated">
+                        <img
+                          src={cover}
+                          alt={post.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     )}
-                </div>
-            </div>
-        </section>
-    );
+                    <div className={`${cover ? 'md:col-span-7' : 'md:col-span-12'} p-6 sm:p-8 flex flex-col justify-between gap-4`}>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between font-mono text-xs text-muted">
+                          <span className="text-accent">{String(idx + 1).padStart(2, '0')}</span>
+                          <span>{post.category || 'Article'}</span>
+                        </div>
+                        <h2 className="font-display font-bold text-2xl text-ink group-hover:text-accent transition-colors leading-snug">
+                          {post.title}
+                        </h2>
+                        <p className="text-sm text-muted leading-relaxed line-clamp-3">
+                          {post.excerpt}
+                        </p>
+                      </div>
+
+                      <div className="pt-4 border-t border-line flex items-center justify-between font-mono text-xs text-muted">
+                        <span>
+                          {formatDate(post)} / {post.readTime || post.read_time || '5 min read'}
+                        </span>
+                        <span className="text-ink group-hover:text-accent">Baca Artikel</span>
+                      </div>
+                    </div>
+                  </article>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+        </XpWindow>
+      </div>
+    </section>
+  );
 };
 
 function formatDate(post) {
-    const dateStr = post.date || post.created_at?.split(' ')[0] || post.created_at?.split('T')[0] || '';
-    try {
-        return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    } catch {
-        return dateStr;
-    }
+  const dateStr = post.date || post.created_at?.split(' ')[0] || post.created_at?.split('T')[0] || '';
+  try {
+    return new Date(dateStr).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    return dateStr;
+  }
 }
 
 export default Blog;

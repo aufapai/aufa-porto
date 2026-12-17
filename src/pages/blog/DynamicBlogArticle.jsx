@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { blogStore } from '../../utils/adminStore';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import WordDocumentShell from '../../components/xp/WordDocumentShell';
+import XpWindow from '../../components/xp/XpWindow';
 
-/**
- * Simple markdown-like renderer for blog content
- */
-const renderContent = (text) => {
+const renderMarkdown = (text) => {
   if (!text) return null;
-  
+
   const lines = text.split('\n');
   const elements = [];
   let listBuffer = [];
@@ -16,8 +16,12 @@ const renderContent = (text) => {
   const flushList = () => {
     if (listBuffer.length > 0) {
       elements.push(
-        <ul key={key++} className="list-disc list-inside space-y-1 mb-6 text-dark-muted">
-          {listBuffer.map((item, i) => <li key={i}>{item}</li>)}
+        <ul key={key++} className="list-disc pl-6 space-y-1.5 my-3 text-ink">
+          {listBuffer.map((item, i) => (
+            <li key={i} className="leading-relaxed">
+              {item}
+            </li>
+          ))}
         </ul>
       );
       listBuffer = [];
@@ -26,19 +30,69 @@ const renderContent = (text) => {
 
   lines.forEach((line) => {
     const trimmed = line.trim();
-    if (!trimmed) { flushList(); return; }
-    if (trimmed.startsWith('## ')) { flushList(); elements.push(<h2 key={key++} className="text-2xl font-bold text-white mt-10 mb-4">{trimmed.slice(3)}</h2>); return; }
-    if (trimmed.startsWith('### ')) { flushList(); elements.push(<h3 key={key++} className="text-xl font-semibold text-secondary-400 mt-8 mb-3">{trimmed.slice(4)}</h3>); return; }
-    if (trimmed.startsWith('**') && trimmed.endsWith('**')) { flushList(); elements.push(<p key={key++} className="text-white font-semibold mb-2">{trimmed.slice(2, -2)}</p>); return; }
-    if (trimmed.startsWith('- ')) { listBuffer.push(trimmed.slice(2)); return; }
+    if (!trimmed) {
+      flushList();
+      return;
+    }
+    if (trimmed === '---') {
+      flushList();
+      elements.push(<hr key={key++} className="my-6 border-line" />);
+      return;
+    }
+    const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imgMatch) {
+      flushList();
+      elements.push(
+        <figure key={key++} className="my-5 rounded overflow-hidden border border-line bg-elevated">
+          <img
+            src={imgMatch[2]}
+            alt={imgMatch[1] || 'Ilustrasi artikel'}
+            className="w-full max-h-[420px] object-contain bg-elevated"
+          />
+          {imgMatch[1] && (
+            <figcaption className="px-3 py-1.5 text-xs font-mono text-muted border-t border-line">
+              {imgMatch[1]}
+            </figcaption>
+          )}
+        </figure>
+      );
+      return;
+    }
+    if (trimmed.startsWith('## ')) {
+      flushList();
+      elements.push(
+        <h2 key={key++} className="font-display font-bold text-xl sm:text-2xl text-ink pt-4 pb-1 border-b border-line">
+          {trimmed.slice(3)}
+        </h2>
+      );
+      return;
+    }
+    if (trimmed.startsWith('### ')) {
+      flushList();
+      elements.push(
+        <h3 key={key++} className="font-display font-bold text-lg text-accent pt-3">
+          {trimmed.slice(4)}
+        </h3>
+      );
+      return;
+    }
+    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+      listBuffer.push(trimmed.slice(2));
+      return;
+    }
 
     flushList();
     const parts = trimmed.split(/(\*\*[^*]+\*\*)/g);
     elements.push(
-      <p key={key++} className="text-dark-muted mb-4 leading-relaxed">
-        {parts.map((part, i) => part.startsWith('**') && part.endsWith('**') 
-          ? <strong key={i} className="text-white">{part.slice(2, -2)}</strong> 
-          : part
+      <p key={key++} className="text-ink leading-relaxed">
+        {parts.map((part, i) =>
+          part.startsWith('**') && part.endsWith('**') ? (
+            <strong key={i} className="font-bold text-ink">
+              {part.slice(2, -2)}
+            </strong>
+          ) : (
+            part
+          )
         )}
       </p>
     );
@@ -54,37 +108,71 @@ const DynamicBlogArticle = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch from PHP API → MySQL database
-    const loadPost = async () => {
-      try {
-        const post = await blogStore.getBySlug(slug);
-        setBlog(post);
-      } catch (err) {
-        console.warn('Failed to load post:', err);
-      }
-      setLoading(false);
+    let active = true;
+    blogStore
+      .getBySlug(slug)
+      .then((post) => {
+        if (active) setBlog(post);
+      })
+      .catch(() => {
+        if (active) setBlog(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
     };
-    loadPost();
   }, [slug]);
+
+  usePageMeta({
+    title: blog?.title || 'Blog Article',
+    description:
+      blog?.excerpt ||
+      'Catatan lapangan tentang B2B business development, CRM, SQL, ERP workflow, digital marketing, dan brand design oleh Aufa Rafii Hadibrata.',
+    path: `/blog/${blog?.slug || slug}`,
+    image: blog?.coverImage || blog?.cover_image || '/images/aufa-batik-laptop.jpg',
+    type: 'article',
+    jsonLd: blog
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: blog.title,
+          description: blog.excerpt,
+          articleSection: blog.category || 'Business & Systems',
+          author: { '@id': 'https://aufarafii.id/#person' },
+          publisher: { '@id': 'https://aufarafii.id/#person' },
+          image: blog.coverImage || blog.cover_image || 'https://aufarafii.id/images/aufa-batik-laptop.jpg',
+          url: `https://aufarafii.id/blog/${blog.slug || slug}`,
+        }
+      : null,
+  });
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-bg flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-2 border-primary-400 border-t-transparent rounded-full" />
+      <div className="pt-28 pb-20 min-h-screen px-4">
+        <div className="max-w-xl mx-auto">
+          <XpWindow title="Microsoft Word - Opening document..." collapsible={false} bodyClassName="p-8">
+            <p className="font-mono text-sm text-muted">Membuka dokumen artikel dari database...</p>
+          </XpWindow>
+        </div>
       </div>
     );
   }
 
   if (!blog) {
     return (
-      <div className="pt-24 pb-12 min-h-screen bg-dark-bg text-white text-center">
-        <div className="max-w-xl mx-auto px-4">
-          <p className="text-6xl mb-4">📄</p>
-          <h1 className="text-3xl font-bold mb-4">Article Not Found</h1>
-          <p className="text-dark-muted mb-8">The blog post you're looking for doesn't exist or has been removed.</p>
-          <Link to="/blog" className="px-6 py-3 bg-primary-500 rounded-xl text-white font-medium hover:bg-primary-600 transition-colors">
-            ← Back to Blog
-          </Link>
+      <div className="pt-28 pb-20 min-h-screen px-4">
+        <div className="max-w-xl mx-auto">
+          <XpWindow title="Microsoft Word - File Not Found" collapsible={false} bodyClassName="p-8 space-y-4">
+            <h1 className="font-display font-bold text-2xl text-ink">Artikel Tidak Ditemukan</h1>
+            <p className="text-sm text-muted">
+              Dokumen yang kamu cari tidak ada atau sudah dihapus dari database.
+            </p>
+            <Link to="/blog" className="aero-btn min-h-[40px] inline-flex items-center px-5 py-2 text-xs font-bold">
+              Kembali ke Daftar Blog
+            </Link>
+          </XpWindow>
         </div>
       </div>
     );
@@ -92,49 +180,33 @@ const DynamicBlogArticle = () => {
 
   const coverImg = blog.coverImage || blog.cover_image || '';
   const readTime = blog.readTime || blog.read_time || '5 min read';
-  const dateStr = blog.date || blog.created_at?.split(' ')[0] || '';
+  const rawDate = blog.date || blog.created_at?.split(' ')[0] || blog.created_at?.split('T')[0] || '';
+  let formattedDate = rawDate;
+  try {
+    if (rawDate) {
+      formattedDate = new Date(rawDate).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+  } catch {
+    formattedDate = rawDate;
+  }
 
   return (
-    <article className="pt-24 pb-12 min-h-screen bg-dark-bg text-white">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="mb-12 text-center">
-          <span className="px-3 py-1 bg-primary-500/20 text-primary-400 rounded-full text-xs font-bold uppercase tracking-wider mb-4 inline-block">
-            {blog.category}
-          </span>
-          <h1 className="text-3xl md:text-5xl font-display font-bold mb-6 leading-tight">
-            {blog.title}
-          </h1>
-          <div className="flex items-center justify-center space-x-4 text-dark-muted text-sm">
-            <span>{(() => { try { return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch { return dateStr; } })()}</span>
-            <span>•</span>
-            <span>{readTime}</span>
-            <span>•</span>
-            <span>by {blog.author}</span>
-          </div>
-        </header>
-
-        {coverImg && (
-          <div className="aspect-video w-full rounded-2xl overflow-hidden mb-12 shadow-2xl shadow-primary-500/10">
-            <img src={coverImg} alt={blog.title} className="w-full h-full object-cover" />
-          </div>
-        )}
-
-        <div className="prose prose-invert prose-lg max-w-none">
-          {blog.excerpt && (
-            <p className="lead text-xl text-dark-muted mb-8 italic border-l-4 border-primary-500/30 pl-4">
-              {blog.excerpt}
-            </p>
-          )}
-          {renderContent(blog.content)}
-        </div>
-
-        <div className="mt-16 pt-8 border-t border-white/10 text-center">
-          <Link to="/blog" className="inline-block px-6 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-white/60 hover:text-white transition-all border border-white/10">
-            ← Back to all posts
-          </Link>
-        </div>
-      </div>
-    </article>
+    <WordDocumentShell
+      filename={`${blog.slug || slug}.doc`}
+      category={blog.category || 'Article'}
+      title={blog.title}
+      date={formattedDate}
+      readTime={readTime}
+      author={blog.author || 'Aufa Rafii Hadibrata'}
+      coverImage={coverImg}
+      excerpt={blog.excerpt}
+    >
+      {renderMarkdown(blog.content || blog.content_md)}
+    </WordDocumentShell>
   );
 };
 

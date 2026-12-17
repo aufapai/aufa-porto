@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
+import XpWelcomeScreen from './components/xp/XpWelcomeScreen';
 import Home from './pages/Home';
 import Blog from './pages/Blog';
 import Streetwear from './pages/Streetwear';
@@ -8,8 +10,6 @@ import Business from './pages/Business';
 import GraphicDesign from './pages/GraphicDesign';
 
 import AboutPage from './pages/AboutPage';
-import ArticleTransformasi from './pages/blog/ArticleTransformasi';
-import ArticleCariDuit from './pages/blog/ArticleCariDuit';
 import DynamicBlogArticle from './pages/blog/DynamicBlogArticle';
 import DigitalMarketing from './pages/DigitalMarketing';
 import UiUx from './pages/UiUx';
@@ -26,33 +26,48 @@ const AppContent = () => {
   // Track page views for analytics
   useTrafficTracker();
   
-  // Hide navbar on admin panel
-  const isAdminRoute = location.pathname.startsWith('/z8admin');
+  // Hide navbar on admin panel (/z8admin or /admin)
+  const isAdminRoute =
+    location.pathname.startsWith('/z8admin') || location.pathname.startsWith('/admin');
+
+  const [hasEntered, setHasEntered] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return sessionStorage.getItem('aufa_os_entered') === '1';
+  });
+
+  const handleVisitorEnter = () => {
+    sessionStorage.setItem('aufa_os_entered', '1');
+    setHasEntered(true);
+  };
 
   return (
-    <div className="bg-dark-bg min-h-screen text-white">
+    <div className={`${isAdminRoute ? 'bg-slate-950 text-white' : 'aero-desktop text-ink'} min-h-screen flex flex-col`}>
+      {!isAdminRoute && !hasEntered && (
+        <XpWelcomeScreen mode="visitor" onEnter={handleVisitorEnter} />
+      )}
       {!isAdminRoute && <Navbar />}
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/blog" element={<Blog />} />
-        {/* Legacy static blog routes (kept for backward compatibility) */}
-        <Route path="/blog/transformasi-bisnis" element={<ArticleTransformasi />} />
-        <Route path="/blog/cari-duit" element={<ArticleCariDuit />} />
-        {/* Dynamic blog route for new posts from admin */}
-        <Route path="/blog/:slug" element={<DynamicBlogArticle />} />
-        <Route path="/portfolio/:id" element={<ProjectDetail />} />
-        <Route path="/streetwear" element={<Streetwear />} />
-        <Route path="/business" element={<Business />} />
-        <Route path="/graphic-design" element={<GraphicDesign />} />
-        <Route path="/digital-marketing" element={<DigitalMarketing />} />
-        <Route path="/ui-ux" element={<UiUx />} />
-        {/* Hidden Easter Egg Route - Not indexed by Google */}
-        <Route path="/x9k2m7p4q1s8" element={<X9k2m7p4q1s8 />} />
-        {/* Secret Admin Panel - Not indexed by Google */}
-        <Route path="/z8admin" element={<AdminPanel />} />
-      </Routes>
+      <div className="flex-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/blog" element={<Blog />} />
+          {/* All blog articles render in the Microsoft Word XP Document Reader */}
+          <Route path="/blog/:slug" element={<DynamicBlogArticle />} />
+          <Route path="/portfolio/:id" element={<ProjectDetail />} />
+          <Route path="/streetwear" element={<Streetwear />} />
+          <Route path="/business" element={<Business />} />
+          <Route path="/graphic-design" element={<GraphicDesign />} />
+          <Route path="/digital-marketing" element={<DigitalMarketing />} />
+          <Route path="/ui-ux" element={<UiUx />} />
+          {/* Hidden Easter Egg Route - Not indexed by Google */}
+          <Route path="/x9k2m7p4q1s8" element={<X9k2m7p4q1s8 />} />
+          {/* Admin Panel Routes (Windows XP Login -> Neon Postgres CMS) */}
+          <Route path="/z8admin" element={<AdminPanel />} />
+          <Route path="/admin" element={<AdminPanel />} />
+        </Routes>
+      </div>
+      {!isAdminRoute && <Footer />}
     </div>
   );
 };
