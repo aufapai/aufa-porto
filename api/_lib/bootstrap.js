@@ -185,7 +185,7 @@ const INITIAL_PROJECTS = [
 
 export async function ensureDatabaseReady(sql, { resetAdminPassword = false } = {}) {
   for (const stmt of SCHEMA_STATEMENTS) {
-    await sql.unsafe(stmt);
+    await sql.query(stmt);
   }
 
   const adminEmail = process.env.ADMIN_SEED_EMAIL || 'aufatea1@gmail.com';
