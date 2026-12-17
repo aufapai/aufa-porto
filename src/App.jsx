@@ -9,8 +9,6 @@ import Business from './pages/Business';
 import GraphicDesign from './pages/GraphicDesign';
 
 import AboutPage from './pages/AboutPage';
-import ArticleTransformasi from './pages/blog/ArticleTransformasi';
-import ArticleCariDuit from './pages/blog/ArticleCariDuit';
 import DynamicBlogArticle from './pages/blog/DynamicBlogArticle';
 import DigitalMarketing from './pages/DigitalMarketing';
 import UiUx from './pages/UiUx';
@@ -39,10 +37,7 @@ const AppContent = () => {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/blog" element={<Blog />} />
-          {/* Legacy static blog routes (kept for backward compatibility) */}
-          <Route path="/blog/transformasi-bisnis" element={<ArticleTransformasi />} />
-          <Route path="/blog/cari-duit" element={<ArticleCariDuit />} />
-          {/* Dynamic blog route for new posts from admin */}
+          {/* All blog articles render in the Microsoft Word XP Document Reader */}
           <Route path="/blog/:slug" element={<DynamicBlogArticle />} />
           <Route path="/portfolio/:id" element={<ProjectDetail />} />
           <Route path="/streetwear" element={<Streetwear />} />

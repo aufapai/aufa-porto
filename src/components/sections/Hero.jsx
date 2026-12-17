@@ -164,21 +164,21 @@ const Hero = () => {
             </XpWindow>
           </div>
 
-          {/* Right Overlapping XP Picture Viewer Collage with Aufa's Real Photos (Ref 4 & Ref 5) */}
+          {/* Right Overlapping XP Picture Viewer Collage with Aufa's Real Photos (Uncropped) */}
           <div className="lg:col-span-5 space-y-4">
             <XpWindow
-              title="Picture Viewer - aufa_work_batik.jpg"
+              title="Picture Viewer - aufa_batik_cutout.png"
               menuItems={['File', 'Edit', 'View', 'Image']}
-              statusLeft="100% | Bogor Studio"
+              statusLeft="100% Uncropped | Transparent Cutout"
               statusRight="IMG_01"
               className="xp-pop"
-              bodyClassName="p-2 bg-elevated"
+              bodyClassName="p-3 pb-0 bg-gradient-to-b from-[#6CC4FF] via-[#BCE6FF] to-[#E9F7FF] dark:from-[#12335E] dark:via-[#164275] dark:to-[#0E2440]"
             >
-              <div className="aspect-[4/3] w-full overflow-hidden rounded border border-line bg-surface">
+              <div className="w-full flex items-end justify-center">
                 <img
-                  src="/images/aufa-batik-laptop.jpg"
+                  src="/images/aufa-batik-cutout.png"
                   alt="Aufa Rafii Hadibrata bekerja dengan laptop mengenakan kemeja batik"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full max-h-[360px] object-contain object-bottom drop-shadow-xl"
                 />
               </div>
             </XpWindow>
@@ -191,11 +191,11 @@ const Hero = () => {
                 className="xp-pop sm:col-span-7"
                 bodyClassName="p-2 bg-elevated"
               >
-                <div className="aspect-[4/3] w-full overflow-hidden rounded border border-line">
+                <div className="w-full overflow-hidden rounded border border-line bg-surface flex items-center justify-center">
                   <img
                     src="/images/aufa-casual-portrait.jpg"
                     alt="Potret kasual Aufa Rafii Hadibrata"
-                    className="w-full h-full object-cover object-top"
+                    className="w-full max-h-[240px] object-contain"
                   />
                 </div>
               </XpWindow>

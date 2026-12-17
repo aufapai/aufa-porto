@@ -42,11 +42,11 @@ const About = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Classic XP Task Sidebar */}
             <aside className="lg:col-span-4 p-5 sm:p-6 bg-elevated border-b lg:border-b-0 lg:border-r border-line space-y-5">
-              <div className="overflow-hidden rounded-md border-2 border-line bg-surface">
+              <div className="overflow-hidden rounded-md border-2 border-line bg-surface p-2">
                 <img
                   src="/images/aufa-casual-portrait.jpg"
                   alt={aboutData?.name || 'Aufa Rafii Hadibrata'}
-                  className="w-full aspect-[4/3] object-cover object-top"
+                  className="w-full max-h-[300px] object-contain rounded"
                 />
               </div>
 
