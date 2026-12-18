@@ -1173,10 +1173,34 @@ const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [viewMode, setViewMode] = useState('category'); // 'category' | 'classic'
   const [searchQuery, setSearchQuery] = useState('');
+  const [cpMinimized, setCpMinimized] = useState(false);
+  const [tmOpen, setTmOpen] = useState(false);
+  const [tmMinimized, setTmMinimized] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
+  const [clock, setClock] = useState('');
   const [blogs, setBlogs] = useState([]);
   const [projects, setProjects] = useState([]);
   const [messages, setMessages] = useState([]);
   const [stats, setStats] = useState({ totalViews: 0, todayViews: 0, weekViews: 0, monthViews: 0, pageViews: [], dailyViews: [], referrers: [], devices: { desktop: 0, mobile: 0, tablet: 0 }, recentVisits: [] });
+
+  useEffect(() => {
+    const updateClock = () => {
+      setClock(new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const openCategory = (id) => {
+    if (id === 'traffic') {
+      setTmOpen(true);
+      setTmMinimized(false);
+      return;
+    }
+    setCpMinimized(false);
+    setActiveTab(id);
+  };
 
   useEffect(() => {
     const check = async () => {
@@ -1235,8 +1259,9 @@ const AdminPanel = () => {
   );
 
   return (
-    <div className="min-h-screen p-2 sm:p-5 bg-[#476BCE] dark:bg-[#0D1B35]">
-      <div className="max-w-7xl mx-auto xp-window overflow-hidden flex flex-col min-h-[calc(100vh-40px)]">
+    <div className="min-h-screen p-2 sm:p-5 pb-16 bg-[#476BCE] dark:bg-[#0D1B35]">
+      {!cpMinimized && (
+        <div className="max-w-7xl mx-auto xp-window overflow-hidden flex flex-col min-h-[calc(100vh-92px)]">
         {/* Luna Blue Titlebar */}
         <div className="xp-titlebar px-3 py-2 flex items-center justify-between gap-2 select-none">
           <div className="flex items-center gap-2 min-w-0">
@@ -1254,13 +1279,15 @@ const AdminPanel = () => {
             >
               <img src="/icons/controls/win-help.png" alt="Help" className="w-full h-full object-contain" />
             </button>
-            <a
-              href="/"
-              title="Minimize to Desktop"
+            <button
+              type="button"
+              onClick={() => setCpMinimized(true)}
+              title="Minimize Control Panel to Taskbar"
+              aria-label="Minimize Control Panel"
               className="w-[22px] h-[22px] rounded-[4px] overflow-hidden hover:brightness-110"
             >
-              <img src="/icons/controls/win-minimize.png" alt="Desktop" className="w-full h-full object-contain" />
-            </a>
+              <img src="/icons/controls/win-minimize.png" alt="Minimize" className="w-full h-full object-contain" />
+            </button>
             <button
               type="button"
               onClick={async () => {
@@ -1460,7 +1487,7 @@ const AdminPanel = () => {
                       <button
                         key={cat.id}
                         type="button"
-                        onClick={() => setActiveTab(cat.id)}
+                        onClick={() => openCategory(cat.id)}
                         className="group text-left p-3.5 rounded-lg hover:bg-white/15 border border-transparent hover:border-white/30 transition-all flex items-start gap-3.5"
                       >
                         <img
@@ -1485,7 +1512,7 @@ const AdminPanel = () => {
                       <button
                         key={cat.id}
                         type="button"
-                        onClick={() => setActiveTab(cat.id)}
+                        onClick={() => openCategory(cat.id)}
                         className="p-3 rounded border border-transparent hover:border-accent hover:bg-elevated flex flex-col items-center text-center gap-2 transition-colors"
                       >
                         <img src={cat.icon} alt={cat.label} className="w-10 h-10 object-contain" />
@@ -1522,8 +1549,6 @@ const AdminPanel = () => {
                   <div className="p-5 sm:p-6 rounded-md bg-surface text-ink border border-line shadow-lg">
                     <SettingsCategoryEditor section={activeTab} />
                   </div>
-                ) : activeMeta?.type === 'taskmanager' ? (
-                  <TaskManagerTraffic stats={stats} onRefresh={refreshData} />
                 ) : (
                   <div className="p-5 sm:p-6 rounded-md bg-[#0F1B33] text-white border border-[#2B456B] shadow-lg">
                     {activeTab === 'dashboard' && <DashboardTab blogs={blogs} stats={stats} messages={messages} />}
@@ -1537,6 +1562,135 @@ const AdminPanel = () => {
               </div>
             )}
           </main>
+        </div>
+      </div>
+      )}
+
+      {/* Draggable Floating Windows Task Manager Pop-up */}
+      {tmOpen && (
+        <TaskManagerTraffic
+          stats={stats}
+          onRefresh={refreshData}
+          floating={true}
+          minimized={tmMinimized}
+          onMinimize={() => setTmMinimized(true)}
+          onClose={() => {
+            setTmOpen(false);
+            setTmMinimized(false);
+          }}
+        />
+      )}
+
+      {/* Windows XP Bottom Taskbar for Admin Control Panel */}
+      <div className="fixed bottom-0 left-0 right-0 z-[95]">
+        {startOpen && (
+          <div className="mb-1 ml-1 sm:ml-2 w-[calc(100vw-8px)] max-w-sm xp-window overflow-hidden">
+            <div className="xp-titlebar px-3.5 py-2.5 flex items-center gap-2.5">
+              <img
+                src={settings?.branding?.avatarUrl || '/images/aufa-batik-laptop.jpg'}
+                alt="Admin"
+                className="w-9 h-9 rounded object-cover border border-white"
+              />
+              <div className="min-w-0">
+                <div className="font-display font-bold text-xs text-white truncate">
+                  {settings?.branding?.siteName || 'Aufa_OS'} Control Panel
+                </div>
+                <div className="text-[11px] text-white/80 truncate">{session?.email || 'Admin'}</div>
+              </div>
+            </div>
+            <div className="p-2 bg-surface text-ink grid grid-cols-1 gap-0.5 max-h-72 overflow-y-auto text-xs">
+              {CP_CATEGORIES.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    openCategory(c.id);
+                    setStartOpen(false);
+                  }}
+                  className="flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-accent hover:text-accent-ink text-left"
+                >
+                  <img src={c.icon} alt="" className="w-4 h-4 object-contain shrink-0" />
+                  <span className="font-semibold">{c.label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="xp-titlebar px-3 py-1.5 flex items-center justify-between text-xs text-white">
+              <a href="/" target="_blank" rel="noopener noreferrer" className="underline">
+                View Public Site
+              </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  await adminAuth.logout();
+                  setAuthed(false);
+                }}
+                className="px-2.5 py-0.5 rounded bg-xp-red text-white font-semibold"
+              >
+                Log Off
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="xp-taskbar h-11 flex items-center justify-between pr-3">
+          <div className="flex items-center h-full gap-1.5 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setStartOpen((s) => !s)}
+              className="xp-start-btn h-full px-4 sm:px-5 flex items-center gap-2 text-white font-display font-extrabold italic text-sm tracking-wide shrink-0"
+            >
+              <span className="grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0" aria-hidden="true">
+                <span className="bg-[#F25022] rounded-[1px]" />
+                <span className="bg-[#7FBA00] rounded-[1px]" />
+                <span className="bg-[#00A4EF] rounded-[1px]" />
+                <span className="bg-[#FFB900] rounded-[1px]" />
+              </span>
+              <span>start</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCpMinimized((m) => !m)}
+              className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
+                !cpMinimized
+                  ? 'bg-[#1245A8] text-white border border-white/40 shadow-inner'
+                  : 'bg-white/15 text-white hover:bg-white/25'
+              }`}
+            >
+              <img src="/icons/xp/Control Panel.png" alt="" className="w-4 h-4 object-contain" />
+              <span>Control Panel</span>
+            </button>
+
+            {tmOpen && (
+              <button
+                type="button"
+                onClick={() => setTmMinimized((m) => !m)}
+                className={`h-8 px-3 rounded text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors ${
+                  !tmMinimized
+                    ? 'bg-[#1245A8] text-white border border-white/40 shadow-inner'
+                    : 'bg-white/15 text-white hover:bg-white/25'
+                }`}
+              >
+                <img src="/icons/xp/Performance.png" alt="" className="w-4 h-4 object-contain" />
+                <span>Windows Task Manager</span>
+              </button>
+            )}
+
+            {!tmOpen && (
+              <button
+                type="button"
+                onClick={() => openCategory('traffic')}
+                className="h-8 px-3 rounded text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap bg-white/15 text-white hover:bg-white/25 transition-colors"
+              >
+                <img src="/icons/xp/Performance.png" alt="" className="w-4 h-4 object-contain" />
+                <span>Task Manager</span>
+              </button>
+            )}
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 text-white font-mono text-xs pl-3 border-l border-white/25">
+            <span>{clock || '12:00'}</span>
+          </div>
         </div>
       </div>
     </div>

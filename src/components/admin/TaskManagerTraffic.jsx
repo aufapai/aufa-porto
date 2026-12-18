@@ -100,10 +100,58 @@ const OscilloscopeChart = ({ data = [], valueKey = 'views', label = '' }) => {
   );
 };
 
-const TaskManagerTraffic = ({ stats, onRefresh }) => {
+const TaskManagerTraffic = ({
+  stats,
+  onRefresh,
+  floating = true,
+  minimized = false,
+  onMinimize,
+  onClose,
+}) => {
   const [tmTab, setTmTab] = useState('performance'); // 'performance' | 'networking' | 'pages'
   const [ipFilter, setIpFilter] = useState('');
   const [clearing, setClearing] = useState(false);
+  const [maximized, setMaximized] = useState(false);
+  const [pos, setPos] = useState(() => ({
+    x: typeof window !== 'undefined' ? Math.max(16, Math.round((window.innerWidth - 860) / 2)) : 60,
+    y: 44,
+  }));
+  const [dragging, setDragging] = useState(false);
+  const dragOffset = React.useRef({ x: 0, y: 0 });
+
+  React.useEffect(() => {
+    if (!dragging) return;
+    const onMove = (e) => {
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      setPos({
+        x: Math.max(0, Math.min(window.innerWidth - 220, clientX - dragOffset.current.x)),
+        y: Math.max(0, Math.min(window.innerHeight - 90, clientY - dragOffset.current.y)),
+      });
+    };
+    const onUp = () => setDragging(false);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onUp);
+    };
+  }, [dragging]);
+
+  const startDrag = (e) => {
+    if (maximized || !floating) return;
+    if (e.target.closest('button')) return;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    dragOffset.current = { x: clientX - pos.x, y: clientY - pos.y };
+    setDragging(true);
+  };
+
+  if (minimized) return null;
 
   const devices = stats?.devices || { desktop: 0, mobile: 0, tablet: 0 };
   const totalDevices = (devices.desktop || 0) + (devices.mobile || 0) + (devices.tablet || 0) || 1;
@@ -133,23 +181,77 @@ const TaskManagerTraffic = ({ stats, onRefresh }) => {
   };
 
   return (
-    <div className="bg-[#D4D0C8] text-[#102038] border-2 border-white shadow-xl rounded-sm overflow-hidden font-sans">
-      {/* Classic Task Manager Titlebar */}
-      <div className="xp-titlebar px-3 py-1.5 flex items-center justify-between gap-2 select-none">
-        <div className="flex items-center gap-2">
-          <img src="/icons/xp/Performance.png" alt="" className="w-4 h-4 object-contain" />
-          <span className="font-display font-bold text-xs sm:text-sm text-white">
+    <div
+      style={
+        floating && !maximized
+          ? { left: `${pos.x}px`, top: `${pos.y}px` }
+          : undefined
+      }
+      className={`${
+        floating
+          ? maximized
+            ? 'fixed inset-3 bottom-14 z-[90] flex flex-col'
+            : 'fixed z-[90] w-[calc(100vw-24px)] max-w-4xl max-h-[calc(100vh-80px)] flex flex-col'
+          : 'relative flex flex-col'
+      } bg-[#D4D0C8] text-[#102038] border-2 border-[#0A3A94] shadow-[0_18px_45px_rgba(0,0,0,0.45)] rounded-t-lg rounded-b-sm overflow-hidden font-sans`}
+    >
+      {/* Classic Draggable Task Manager Titlebar */}
+      <div
+        onMouseDown={startDrag}
+        onTouchStart={startDrag}
+        className={`xp-titlebar px-3 py-1.5 flex items-center justify-between gap-2 select-none shrink-0 ${
+          floating && !maximized ? 'cursor-move' : ''
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <img src="/icons/xp/Performance.png" alt="" className="w-4 h-4 object-contain shrink-0" />
+          <span className="font-display font-bold text-xs sm:text-sm text-white truncate">
             Windows Task Manager (Traffic &amp; IP Monitor)
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => onRefresh && onRefresh()}
-            className="px-2.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white text-[11px] font-semibold border border-white/40"
+            className="px-2.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white text-[11px] font-semibold border border-white/40 mr-1"
           >
             Refresh
           </button>
+          {onMinimize && (
+            <button
+              type="button"
+              onClick={onMinimize}
+              title="Minimize to Taskbar"
+              aria-label="Minimize Task Manager"
+              className="w-[22px] h-[22px] rounded-[4px] overflow-hidden hover:brightness-110"
+            >
+              <img src="/icons/controls/win-minimize.png" alt="Minimize" className="w-full h-full object-contain" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMaximized((m) => !m)}
+            title={maximized ? 'Restore Down' : 'Maximize'}
+            aria-label={maximized ? 'Restore Down Task Manager' : 'Maximize Task Manager'}
+            className="w-[22px] h-[22px] rounded-[4px] overflow-hidden hover:brightness-110"
+          >
+            <img
+              src={maximized ? '/icons/controls/win-restore.png' : '/icons/controls/win-maximize.png'}
+              alt={maximized ? 'Restore' : 'Maximize'}
+              className="w-full h-full object-contain"
+            />
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              title="Close Task Manager"
+              aria-label="Close Task Manager"
+              className="w-[22px] h-[22px] rounded-[4px] overflow-hidden hover:brightness-110"
+            >
+              <img src="/icons/controls/win-close.png" alt="Close" className="w-full h-full object-contain" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -197,7 +299,7 @@ const TaskManagerTraffic = ({ stats, onRefresh }) => {
       </div>
 
       {/* Main Content */}
-      <div className="p-3 sm:p-4 space-y-4 bg-[#D4D0C8]">
+      <div className="p-3 sm:p-4 space-y-4 bg-[#D4D0C8] overflow-y-auto flex-1">
         {tmTab === 'performance' && (
           <>
             {/* Row 1: Today Share Gauge + Daily Traffic History */}
