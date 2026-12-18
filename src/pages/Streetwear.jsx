@@ -8,7 +8,7 @@ const Streetwear = () => (
     folderPath="C:\Aufa\Portfolio\Streetwear"
     badgeLabel="Apparel & Merch"
     heading="Streetwear & Apparel Design"
-    description="Desain grafis streetwear, mockup koleksi apparel, dan identitas visual produk fashion."
+    description="Streetwear graphics, apparel mockups, and visual identity systems for fashion labels."
   />
 );
 

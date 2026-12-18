@@ -98,6 +98,10 @@ CREATE TABLE IF NOT EXISTS traffic_events (
   referrer TEXT NOT NULL DEFAULT 'Direct',
   user_agent TEXT NOT NULL DEFAULT '',
   screen_size TEXT NOT NULL DEFAULT '',
+  ip_address TEXT NOT NULL DEFAULT '',
+  country TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT '',
+  device_type TEXT NOT NULL DEFAULT 'desktop',
   visit_date DATE NOT NULL DEFAULT CURRENT_DATE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

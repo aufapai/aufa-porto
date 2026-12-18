@@ -15,6 +15,19 @@ function mergeSettings(base, override) {
     branding: { ...(base.branding || {}), ...(override.branding || {}) },
     theme: { ...(base.theme || {}), ...(override.theme || {}) },
     welcomeScreen: { ...(base.welcomeScreen || {}), ...(override.welcomeScreen || {}) },
+    heroWidgets: {
+      ...(base.heroWidgets || {}),
+      ...(override.heroWidgets || {}),
+      systemDialog: { ...(base.heroWidgets?.systemDialog || {}), ...(override.heroWidgets?.systemDialog || {}) },
+      nowPlaying: { ...(base.heroWidgets?.nowPlaying || {}), ...(override.heroWidgets?.nowPlaying || {}) },
+      portraitFrames: { ...(base.heroWidgets?.portraitFrames || {}), ...(override.heroWidgets?.portraitFrames || {}) },
+    },
+    portfolioCategories: Array.isArray(override.portfolioCategories)
+      ? override.portfolioCategories
+      : (base.portfolioCategories || []),
+    blogCategories: Array.isArray(override.blogCategories)
+      ? override.blogCategories
+      : (base.blogCategories || []),
     panelIcons: { ...(base.panelIcons || {}), ...(override.panelIcons || {}) },
     seoGeo: { ...(base.seoGeo || {}), ...(override.seoGeo || {}) },
   };

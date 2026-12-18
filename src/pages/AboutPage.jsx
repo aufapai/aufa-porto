@@ -124,14 +124,14 @@ const AboutPage = () => {
                     to="/contact"
                     className="aero-btn-secondary min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-semibold"
                   >
-                    Hubungi Langsung
+                    Contact Me
                   </Link>
                   <button
                     type="button"
                     onClick={() => window.print()}
                     className="aero-btn-secondary min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-semibold"
                   >
-                    Cetak / Simpan PDF
+                    Print / Save PDF
                   </button>
                 </div>
 
@@ -171,7 +171,7 @@ const AboutPage = () => {
                 Work Experience
               </h2>
               <span className="font-mono text-xs text-muted font-semibold">
-                {data.experience.length} Posisi
+                {data.experience.length} Roles
               </span>
             </div>
 
@@ -374,7 +374,7 @@ const AboutPage = () => {
         >
           {loading ? (
             <div className="py-16 font-mono text-sm text-muted">
-              Memuat profil lengkap dari database...
+              Loading full profile from database...
             </div>
           ) : (
             order.map((sec) => renderSection(sec))

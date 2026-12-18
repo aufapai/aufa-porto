@@ -4,10 +4,10 @@ import { aboutStore } from '../../utils/adminStore';
 import XpWindow from '../xp/XpWindow';
 
 const TABS = [
-  { id: 'overview', label: 'Ringkasan & Kekuatan' },
-  { id: 'experience', label: 'Pengalaman Kerja' },
-  { id: 'education', label: 'Pendidikan & Pencapaian' },
-  { id: 'skills', label: 'Tools & Keahlian' },
+  { id: 'overview', label: 'Overview & Strengths' },
+  { id: 'experience', label: 'Work Experience' },
+  { id: 'education', label: 'Education & Highlights' },
+  { id: 'skills', label: 'Tools & Skills' },
 ];
 
 const About = () => {
@@ -36,9 +36,9 @@ const About = () => {
           title="About_Aufa.exe - Personal Profile & Track Record"
           subtitle="C:\Users\Aufa\Documents\Profile"
           windowKey="about"
-          helpText="Profil, pengalaman kerja, pendidikan, dan keahlian ini tersinkronisasi dengan Neon Postgres CMS."
+          helpText="Profile, work experience, education, and skills synced live with Neon Postgres CMS."
           menuItems={['Profile', 'Experience', 'Education', 'Skills']}
-          statusLeft="Data disinkronkan dari Neon Postgres CMS"
+          statusLeft="Synced with Neon Postgres CMS"
           statusRight="IPB University | Bogor"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12">
@@ -63,7 +63,7 @@ const About = () => {
 
               <div className="p-3.5 rounded border border-line bg-surface space-y-2 text-xs">
                 <div className="flex justify-between gap-2">
-                  <span className="text-muted">Domisili</span>
+                  <span className="text-muted">Location</span>
                   <span className="font-semibold text-ink text-right">
                     {aboutData?.details?.location || 'Bogor / Jakarta, ID'}
                   </span>
@@ -88,7 +88,7 @@ const About = () => {
                   to="/about"
                   className="aero-btn min-h-[40px] flex-1 inline-flex items-center justify-center px-4 py-2 text-xs font-bold"
                 >
-                  Buka Halaman CV Penuh
+                  Open Full CV Page
                 </Link>
                 <a
                   href={aboutData?.social?.linkedin || 'https://www.linkedin.com/in/aufa-hadibrata/'}
@@ -131,20 +131,20 @@ const About = () => {
               </div>
 
               {loading ? (
-                <p className="font-mono text-sm text-muted py-8">Memuat data profil dari database...</p>
+                <p className="font-mono text-sm text-muted py-8">Loading profile from database...</p>
               ) : (
                 <>
                   {activeTab === 'overview' && (
                     <div className="space-y-5">
                       <div className="space-y-3 text-sm sm:text-base text-ink leading-relaxed whitespace-pre-line">
                         {aboutData?.bio ||
-                          'Lulusan Bisnis IPB University dengan fokus pada pengembangan bisnis, optimasi proses operasional, pemasaran digital, dan identitas visual.'}
+                          'Business Administration graduate (IPB University) specializing in B2B business development, CRM, SQL, ERP workflows, digital marketing, and brand design.'}
                       </div>
 
                       {coreSkills.length > 0 && (
                         <div className="pt-4 border-t border-line space-y-2.5">
                           <h3 className="font-mono text-xs uppercase text-muted font-semibold">
-                            Fokus &amp; Kompetensi Utama
+                            Core Capabilities
                           </h3>
                           <div className="flex flex-wrap gap-2">
                             {coreSkills.map((skill) => (

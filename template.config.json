@@ -1,11 +1,11 @@
 {
   "branding": {
     "siteName": "Aufa_OS",
-    "ownerName": "Aufa Rafii' Hadibrata",
+    "ownerName": "Aufa Rafii Hadibrata",
     "ownerRole": "B2B Business Dev, Systems & Brand",
-    "tagline": "Business Development, Process Systems & Visual Brand Strategist",
-    "heroTitle": "Halo, saya Aufa Rafii' Hadibrata",
-    "heroDescription": "Saya membantu UMKM dan perusahaan berkembang membangun alur kerja operasional yang rapi, merancang strategi pertumbuhan digital, sekaligus mengeksekusi identitas visual dan brand yang berkarakter.",
+    "tagline": "Business Development, Operations Systems & Visual Brand Strategist",
+    "heroTitle": "Hi, I'm Aufa Rafii Hadibrata",
+    "heroDescription": "I help SMEs and growing companies turn messy commercial and operational processes into structured systems, scalable digital marketing funnels, and distinctive brand identities.",
     "welcomeLogoUrl": "/images/xp-logo.png",
     "avatarUrl": "/images/aufa-batik-laptop.jpg",
     "cutoutPortraitUrl": "/images/aufa-batik-cutout.png",
@@ -25,6 +25,53 @@
     "soundEnabled": true,
     "soundUrl": "/audio/xp-startup.mp3"
   },
+  "heroWidgets": {
+    "welcomeShortcuts": [
+      { "badge": "FOLDER", "label": "Case Studies", "href": "#projects" },
+      { "badge": "PROFILE", "label": "About Aufa", "href": "#about" },
+      { "badge": "READER", "label": "Blog Notes", "href": "#writing" },
+      { "badge": "MESSAGE", "label": "Contact Me", "href": "#contact" }
+    ],
+    "systemDialog": {
+      "enabled": true,
+      "title": "System message",
+      "headline": "Dear Visitor, ready to build better systems & brand?",
+      "subtext": "Every portfolio project and blog article here is synced live with Neon Postgres CMS.",
+      "primaryBtnLabel": "OK",
+      "primaryBtnHref": "#contact",
+      "secondaryBtnLabel": "Profile",
+      "secondaryBtnHref": "/about"
+    },
+    "nowPlaying": {
+      "enabled": true,
+      "windowTitle": "Now Playing",
+      "eyebrow": "CURRENT FOCUS",
+      "title": "B2B Business Dev @ HOTs Trading",
+      "subtitle": "CRM, SQL, ERP Workflows & Brand Direction",
+      "startYear": "2016",
+      "endYear": "2026",
+      "progressPercent": 84
+    },
+    "portraitFrames": {
+      "primaryTitle": "Picture Viewer - portrait_cutout.png",
+      "primaryStatusLeft": "100% Uncropped | Transparent Cutout",
+      "primaryStatusRight": "IMG_01",
+      "secondaryTitle": "Portrait_02.jpg"
+    }
+  },
+  "portfolioCategories": [
+    { "id": "business", "label": "Business & Systems", "path": "Business", "description": "Operational workflows, B2B systems, and process optimization.", "enabled": true },
+    { "id": "graphic-design", "label": "Graphic Design", "path": "GraphicDesign", "description": "Visual identities, packaging, menus, and brand assets.", "enabled": true },
+    { "id": "digital-marketing", "label": "Digital Marketing", "path": "DigitalMarketing", "description": "Meta Ads, Google Ads, content strategy, and organic growth.", "enabled": true },
+    { "id": "ui-ux", "label": "UI/UX", "path": "UI_UX", "description": "Web applications, PWAs, and enterprise dashboard interfaces.", "enabled": true },
+    { "id": "streetwear", "label": "Streetwear", "path": "Streetwear", "description": "Apparel graphics, merchandise, and urban lookbooks.", "enabled": true }
+  ],
+  "blogCategories": [
+    { "id": "Business Strategy", "label": "Business Strategy", "enabled": true },
+    { "id": "Systems & Automation", "label": "Systems & Automation", "enabled": true },
+    { "id": "Digital Marketing", "label": "Digital Marketing", "enabled": true },
+    { "id": "Career & Journey", "label": "Career & Journey", "enabled": true }
+  ],
   "panelIcons": {
     "hero": "/icons/xp/My Computer.png",
     "systemDialog": "/icons/xp/Help and Support.png",

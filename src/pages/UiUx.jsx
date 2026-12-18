@@ -8,7 +8,7 @@ const UiUx = () => (
     folderPath="C:\Aufa\Portfolio\UI_UX"
     badgeLabel="Product & Interface"
     heading="UI/UX & Enterprise Systems"
-    description="Perancangan antarmuka web, PWA, dan dashboard operasional yang cepat dipahami pengguna."
+    description="Web interfaces, Progressive Web Apps (PWAs), and operational dashboards built for clarity and speed."
   />
 );
 

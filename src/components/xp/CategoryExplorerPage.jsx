@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { portfolioStore } from '../../utils/adminStore';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import XpWindow from './XpWindow';
 
 const CategoryExplorerPage = ({
-  categorySlug,
+  categorySlug = '',
   windowTitle,
   folderPath,
   badgeLabel,
@@ -13,6 +14,15 @@ const CategoryExplorerPage = ({
   description,
   itemsPerPage = 6,
 }) => {
+  const { slug } = useParams();
+  const { settings } = useSiteSettings();
+  const resolvedSlug = categorySlug || slug || 'business';
+  const matchedCat = (settings?.portfolioCategories || []).find((c) => c.id === resolvedSlug);
+  const effectiveTitle = matchedCat ? `Portfolio Explorer - ${matchedCat.label}` : windowTitle;
+  const effectiveHeading = matchedCat?.label || heading;
+  const effectiveDesc = matchedCat?.description || description;
+  const effectivePath = matchedCat ? `C:\\Aufa\\Portfolio\\${matchedCat.path || resolvedSlug}` : folderPath;
+
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -20,7 +30,7 @@ const CategoryExplorerPage = ({
   useEffect(() => {
     let active = true;
     portfolioStore
-      .getByCategory(categorySlug)
+      .getByCategory(resolvedSlug)
       .then((data) => {
         if (active) setProjects(Array.isArray(data) ? data : []);
       })
@@ -33,12 +43,12 @@ const CategoryExplorerPage = ({
     return () => {
       active = false;
     };
-  }, [categorySlug]);
+  }, [resolvedSlug]);
 
   usePageMeta({
-    title: `${heading} Portfolio`,
-    description: `${description} Karya & studi kasus oleh Aufa Rafii Hadibrata (Bogor & Jakarta, Indonesia).`,
-    path: `/${categorySlug}`,
+    title: `${effectiveHeading} Portfolio`,
+    description: `${effectiveDesc} Case studies and works by Aufa Rafii Hadibrata.`,
+    path: `/${resolvedSlug}`,
   });
 
   const totalPages = Math.max(1, Math.ceil(projects.length / itemsPerPage));
@@ -46,15 +56,15 @@ const CategoryExplorerPage = ({
 
   const getSummary = (item) => {
     const raw = item.summary || item.description || '';
-    return raw.replace(/[#*_`>-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
+    return raw.replace(/<[^>]+>/g, ' ').replace(/[#*_`>-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
   };
 
   return (
     <section className="pt-20 pb-20 min-h-screen px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <XpWindow
-          title={windowTitle}
-          subtitle={folderPath}
+          title={effectiveTitle}
+          subtitle={effectivePath}
           windowKey="portfolio"
           menuItems={['File', 'Edit', 'View', 'Favorites', 'Tools']}
           statusLeft={`${projects.length} item(s) | Page ${page} of ${totalPages}`}
@@ -72,26 +82,26 @@ const CategoryExplorerPage = ({
                 to="/"
                 className="aero-btn-secondary min-h-[36px] inline-flex items-center px-3.5 py-1 text-xs font-semibold"
               >
-                Kembali ke Desktop
+                Back to Desktop
               </Link>
             </div>
             <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-ink tracking-tight">
-              {heading}
+              {effectiveHeading}
             </h1>
             <p className="text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
-              {description}
+              {effectiveDesc}
             </p>
           </div>
 
           {loading ? (
             <div className="py-16 font-mono text-sm text-muted">
-              Memuat proyek dari database...
+              Loading projects from Neon Postgres...
             </div>
           ) : currentProjects.length === 0 ? (
             <div className="p-8 rounded border border-line bg-elevated space-y-2">
-              <p className="font-bold text-ink">Belum ada proyek di kategori ini.</p>
+              <p className="font-bold text-ink">No projects in this category yet.</p>
               <p className="text-sm text-muted">
-                Tambahkan proyek baru pada kategori <span className="font-mono">{categorySlug}</span> melalui Admin Panel (/z8admin).
+                Add a new project under <span className="font-mono">{resolvedSlug}</span> in Control Panel (/admin).
               </p>
             </div>
           ) : (
@@ -127,7 +137,7 @@ const CategoryExplorerPage = ({
                       </div>
                       <div className="pt-3 border-t border-line flex items-center justify-between font-mono text-xs">
                         <span className="text-muted uppercase">{item.category}</span>
-                        <span className="text-accent font-semibold">Buka Detail</span>
+                        <span className="text-accent font-semibold">Open</span>
                       </div>
                     </div>
                   </Link>

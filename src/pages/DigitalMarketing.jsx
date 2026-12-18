@@ -8,7 +8,7 @@ const DigitalMarketing = () => (
     folderPath="C:\Aufa\Portfolio\DigitalMarketing"
     badgeLabel="Growth & Performance"
     heading="Digital Marketing & Growth"
-    description="Kampanye Meta Ads, Google Ads, strategi konten organik, dan optimasi funnel berbasis data."
+    description="Meta Ads, Google Ads, organic social content strategy, and data-driven funnel optimization."
   />
 );
 

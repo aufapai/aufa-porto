@@ -40,10 +40,45 @@ export const SettingsCategoryEditor = ({ section }) => {
     const res = await updateSettings(draft);
     setSaving(false);
     if (res.ok) {
-      setStatusMsg('Pengaturan berhasil disimpan ke Neon Postgres!');
+      setStatusMsg('Settings saved to Neon Postgres!');
     } else {
-      setStatusMsg(`Gagal menyimpan: ${res.error}`);
+      setStatusMsg(`Save failed: ${res.error}`);
     }
+  };
+
+  const addPortfolioCat = () => {
+    const label = window.prompt('New Portfolio Category Name (e.g. Data Analytics):');
+    if (!label?.trim()) return;
+    const id = label.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!id) return;
+    const current = Array.isArray(draft.portfolioCategories) ? draft.portfolioCategories : [];
+    if (current.some((c) => c.id === id)) return;
+    setDraft({
+      ...draft,
+      portfolioCategories: [
+        ...current,
+        { id, label: label.trim(), path: label.trim().replace(/\s+/g, ''), description: `${label.trim()} case studies and projects.`, enabled: true },
+      ],
+    });
+  };
+
+  const addBlogCat = () => {
+    const label = window.prompt('New Blog Category Name (e.g. AI & Automation):');
+    if (!label?.trim()) return;
+    const current = Array.isArray(draft.blogCategories) ? draft.blogCategories : [];
+    if (current.some((c) => c.id.toLowerCase() === label.trim().toLowerCase())) return;
+    setDraft({
+      ...draft,
+      blogCategories: [...current, { id: label.trim(), label: label.trim(), enabled: true }],
+    });
+  };
+
+  const moveItem = (listKey, idx, dir) => {
+    const list = [...(draft[listKey] || [])];
+    const target = idx + dir;
+    if (target < 0 || target >= list.length) return;
+    [list[idx], list[target]] = [list[target], list[idx]];
+    setDraft({ ...draft, [listKey]: list });
   };
 
   const handleImageUpload = async (group, field, e) => {
@@ -253,6 +288,292 @@ export const SettingsCategoryEditor = ({ section }) => {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {section === 'widgets' && (
+        <div className="space-y-6">
+          {/* 1. Welcome Window Shortcuts */}
+          <div className="p-4 rounded border border-line bg-elevated space-y-3">
+            <div className="font-bold text-sm text-ink">Welcome Window Shortcuts (4 Tiles)</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {(draft.heroWidgets?.welcomeShortcuts || []).map((sc, idx) => (
+                <div key={idx} className="p-3 rounded border border-line bg-surface space-y-2">
+                  <div className="font-mono text-[10px] text-muted">SHORTCUT #{idx + 1}</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      value={sc.badge || ''}
+                      onChange={(e) => {
+                        const list = [...(draft.heroWidgets?.welcomeShortcuts || [])];
+                        list[idx] = { ...sc, badge: e.target.value };
+                        setDraft({ ...draft, heroWidgets: { ...draft.heroWidgets, welcomeShortcuts: list } });
+                      }}
+                      placeholder="Badge"
+                      className="px-2 py-1.5 rounded bg-elevated border border-line text-xs font-mono text-ink"
+                    />
+                    <input
+                      value={sc.label || ''}
+                      onChange={(e) => {
+                        const list = [...(draft.heroWidgets?.welcomeShortcuts || [])];
+                        list[idx] = { ...sc, label: e.target.value };
+                        setDraft({ ...draft, heroWidgets: { ...draft.heroWidgets, welcomeShortcuts: list } });
+                      }}
+                      placeholder="Label"
+                      className="px-2 py-1.5 rounded bg-elevated border border-line text-xs font-semibold text-ink"
+                    />
+                    <input
+                      value={sc.href || ''}
+                      onChange={(e) => {
+                        const list = [...(draft.heroWidgets?.welcomeShortcuts || [])];
+                        list[idx] = { ...sc, href: e.target.value };
+                        setDraft({ ...draft, heroWidgets: { ...draft.heroWidgets, welcomeShortcuts: list } });
+                      }}
+                      placeholder="#projects"
+                      className="px-2 py-1.5 rounded bg-elevated border border-line text-xs font-mono text-ink"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. System Message Dialog */}
+          <div className="p-4 rounded border border-line bg-elevated space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="font-bold text-sm text-ink">System Message Dialog</div>
+              <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={draft.heroWidgets?.systemDialog?.enabled !== false}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      heroWidgets: {
+                        ...draft.heroWidgets,
+                        systemDialog: { ...draft.heroWidgets?.systemDialog, enabled: e.target.checked },
+                      },
+                    })
+                  }
+                />
+                <span>Visible</span>
+              </label>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input
+                value={draft.heroWidgets?.systemDialog?.headline || ''}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    heroWidgets: {
+                      ...draft.heroWidgets,
+                      systemDialog: { ...draft.heroWidgets?.systemDialog, headline: e.target.value },
+                    },
+                  })
+                }
+                placeholder="Dialog headline..."
+                className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
+              />
+              <input
+                value={draft.heroWidgets?.systemDialog?.subtext || ''}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    heroWidgets: {
+                      ...draft.heroWidgets,
+                      systemDialog: { ...draft.heroWidgets?.systemDialog, subtext: e.target.value },
+                    },
+                  })
+                }
+                placeholder="Dialog subtext..."
+                className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
+              />
+            </div>
+          </div>
+
+          {/* 3. Now Playing / Current Focus Card */}
+          <div className="p-4 rounded border border-line bg-elevated space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="font-bold text-sm text-ink">Now Playing / Current Focus Widget</div>
+              <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={draft.heroWidgets?.nowPlaying?.enabled !== false}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      heroWidgets: {
+                        ...draft.heroWidgets,
+                        nowPlaying: { ...draft.heroWidgets?.nowPlaying, enabled: e.target.checked },
+                      },
+                    })
+                  }
+                />
+                <span>Visible</span>
+              </label>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input
+                value={draft.heroWidgets?.nowPlaying?.title || ''}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    heroWidgets: {
+                      ...draft.heroWidgets,
+                      nowPlaying: { ...draft.heroWidgets?.nowPlaying, title: e.target.value },
+                    },
+                  })
+                }
+                placeholder="Current role / focus"
+                className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
+              />
+              <input
+                value={draft.heroWidgets?.nowPlaying?.subtitle || ''}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    heroWidgets: {
+                      ...draft.heroWidgets,
+                      nowPlaying: { ...draft.heroWidgets?.nowPlaying, subtitle: e.target.value },
+                    },
+                  })
+                }
+                placeholder="Subtitle..."
+                className="px-3 py-2 rounded bg-surface border border-line text-xs text-ink"
+              />
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs text-muted">Bar %</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={draft.heroWidgets?.nowPlaying?.progressPercent ?? 84}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      heroWidgets: {
+                        ...draft.heroWidgets,
+                        nowPlaying: { ...draft.heroWidgets?.nowPlaying, progressPercent: Number(e.target.value) },
+                      },
+                    })
+                  }
+                  className="w-20 px-2.5 py-2 rounded bg-surface border border-line text-xs text-ink"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {section === 'categories' && (
+        <div className="space-y-6">
+          {/* Portfolio Categories */}
+          <div className="p-4 rounded border border-line bg-elevated space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="font-bold text-sm text-ink">Portfolio Explorer Categories</div>
+                <div className="text-xs text-muted">Controls filter tabs, Start Menu links, and project category options.</div>
+              </div>
+              <button type="button" onClick={addPortfolioCat} className="aero-btn px-3 py-1.5 text-xs font-bold">
+                + Add Category
+              </button>
+            </div>
+            <div className="space-y-2">
+              {(draft.portfolioCategories || []).map((cat, idx) => (
+                <div key={cat.id} className="p-3 rounded border border-line bg-surface flex flex-wrap items-center gap-2">
+                  <input
+                    value={cat.label}
+                    onChange={(e) => {
+                      const list = [...draft.portfolioCategories];
+                      list[idx] = { ...cat, label: e.target.value };
+                      setDraft({ ...draft, portfolioCategories: list });
+                    }}
+                    className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded bg-elevated border border-line text-xs font-semibold text-ink"
+                  />
+                  <span className="font-mono text-[11px] text-muted px-2">/{cat.id}</span>
+                  <label className="inline-flex items-center gap-1 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={cat.enabled !== false}
+                      onChange={(e) => {
+                        const list = [...draft.portfolioCategories];
+                        list[idx] = { ...cat, enabled: e.target.checked };
+                        setDraft({ ...draft, portfolioCategories: list });
+                      }}
+                    />
+                    <span>Show</span>
+                  </label>
+                  <button type="button" onClick={() => moveItem('portfolioCategories', idx, -1)} className="aero-btn-secondary px-2 py-1 text-xs">Up</button>
+                  <button type="button" onClick={() => moveItem('portfolioCategories', idx, 1)} className="aero-btn-secondary px-2 py-1 text-xs">Down</button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        portfolioCategories: draft.portfolioCategories.filter((_, i) => i !== idx),
+                      })
+                    }
+                    className="px-2 py-1 rounded bg-red-500/15 text-red-600 dark:text-red-400 text-xs font-semibold"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Blog Categories */}
+          <div className="p-4 rounded border border-line bg-elevated space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="font-bold text-sm text-ink">Blog Reader Categories</div>
+                <div className="text-xs text-muted">Controls blog filter tabs and article category choices.</div>
+              </div>
+              <button type="button" onClick={addBlogCat} className="aero-btn px-3 py-1.5 text-xs font-bold">
+                + Add Blog Category
+              </button>
+            </div>
+            <div className="space-y-2">
+              {(draft.blogCategories || []).map((cat, idx) => (
+                <div key={`${cat.id}-${idx}`} className="p-3 rounded border border-line bg-surface flex flex-wrap items-center gap-2">
+                  <input
+                    value={cat.label}
+                    onChange={(e) => {
+                      const list = [...draft.blogCategories];
+                      list[idx] = { ...cat, id: e.target.value, label: e.target.value };
+                      setDraft({ ...draft, blogCategories: list });
+                    }}
+                    className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded bg-elevated border border-line text-xs font-semibold text-ink"
+                  />
+                  <label className="inline-flex items-center gap-1 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={cat.enabled !== false}
+                      onChange={(e) => {
+                        const list = [...draft.blogCategories];
+                        list[idx] = { ...cat, enabled: e.target.checked };
+                        setDraft({ ...draft, blogCategories: list });
+                      }}
+                    />
+                    <span>Show</span>
+                  </label>
+                  <button type="button" onClick={() => moveItem('blogCategories', idx, -1)} className="aero-btn-secondary px-2 py-1 text-xs">Up</button>
+                  <button type="button" onClick={() => moveItem('blogCategories', idx, 1)} className="aero-btn-secondary px-2 py-1 text-xs">Down</button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        blogCategories: draft.blogCategories.filter((_, i) => i !== idx),
+                      })
+                    }
+                    className="px-2 py-1 rounded bg-red-500/15 text-red-600 dark:text-red-400 text-xs font-semibold"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

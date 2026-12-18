@@ -4,13 +4,15 @@ import { aboutStore } from '../../utils/adminStore';
 import { useTheme } from '../../hooks/useTheme';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 
-const WORK_PROGRAMS = [
-  { label: 'Business & Systems', path: '/business', desc: 'Workflow, SPMB & ERP' },
-  { label: 'Graphic Design & Brand', path: '/graphic-design', desc: 'Visual identity & menus' },
-  { label: 'Digital Marketing', path: '/digital-marketing', desc: 'Meta Ads & organic growth' },
-  { label: 'UI/UX & Web Apps', path: '/ui-ux', desc: 'PWA & enterprise interfaces' },
-  { label: 'Streetwear Collection', path: '/streetwear', desc: 'Apparel & lookbooks' },
+const DEFAULT_WORK_PROGRAMS = [
+  { id: 'business', label: 'Business & Systems', path: '/business', desc: 'Workflow, SPMB & ERP' },
+  { id: 'graphic-design', label: 'Graphic Design & Brand', path: '/graphic-design', desc: 'Visual identity & menus' },
+  { id: 'digital-marketing', label: 'Digital Marketing', path: '/digital-marketing', desc: 'Meta Ads & organic growth' },
+  { id: 'ui-ux', label: 'UI/UX & Web Apps', path: '/ui-ux', desc: 'PWA & enterprise interfaces' },
+  { id: 'streetwear', label: 'Streetwear Collection', path: '/streetwear', desc: 'Apparel & lookbooks' },
 ];
+
+const KNOWN_ROUTES = new Set(['business', 'graphic-design', 'digital-marketing', 'ui-ux', 'streetwear']);
 
 const Navbar = () => {
   const [startOpen, setStartOpen] = useState(false);
@@ -20,6 +22,15 @@ const Navbar = () => {
   const { settings } = useSiteSettings();
   const branding = settings?.branding || {};
   const panelIcons = settings?.panelIcons || {};
+  const workPrograms = Array.isArray(settings?.portfolioCategories) && settings.portfolioCategories.length > 0
+    ? settings.portfolioCategories
+        .filter((c) => c.enabled !== false)
+        .map((c) => ({
+          label: c.label,
+          path: KNOWN_ROUTES.has(c.id) ? `/${c.id}` : `/category/${c.id}`,
+          desc: c.description || 'Case studies & projects',
+        }))
+    : DEFAULT_WORK_PROGRAMS;
   const location = useLocation();
   const menuRef = useRef(null);
 
@@ -198,7 +209,7 @@ const Navbar = () => {
                 <div className="px-2 py-1 font-mono text-[10px] uppercase text-muted">
                   Portfolio Programs
                 </div>
-                {WORK_PROGRAMS.map((item) => (
+                {workPrograms.map((item) => (
                   <Link
                     key={item.path}
                     to={item.path}

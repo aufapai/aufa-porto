@@ -4,78 +4,9 @@ import { animate, onScroll } from 'animejs';
 import { portfolioStore } from '../utils/adminStore';
 import { useAnimeScope } from '../hooks/useAnimeScope';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { renderRichOrMarkdown } from '../utils/contentRenderer';
 import XpWindow from '../components/xp/XpWindow';
-
-const renderDescription = (text) => {
-  if (!text) return null;
-
-  const lines = text.split('\n');
-  const elements = [];
-  let listBuffer = [];
-  let key = 0;
-
-  const flushList = () => {
-    if (listBuffer.length > 0) {
-      elements.push(
-        <ul key={key++} className="list-disc pl-5 space-y-2 mb-6 text-muted">
-          {listBuffer.map((item, i) => (
-            <li key={i}>{item}</li>
-          ))}
-        </ul>
-      );
-      listBuffer = [];
-    }
-  };
-
-  lines.forEach((line) => {
-    const trimmed = line.trim();
-    if (!trimmed) {
-      flushList();
-      return;
-    }
-    if (trimmed.startsWith('## ')) {
-      flushList();
-      elements.push(
-        <h2 key={key++} className="font-display font-bold text-2xl text-ink mt-10 mb-4">
-          {trimmed.slice(3)}
-        </h2>
-      );
-      return;
-    }
-    if (trimmed.startsWith('### ')) {
-      flushList();
-      elements.push(
-        <h3 key={key++} className="font-display font-bold text-lg text-accent mt-8 mb-3">
-          {trimmed.slice(4)}
-        </h3>
-      );
-      return;
-    }
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-      listBuffer.push(trimmed.slice(2));
-      return;
-    }
-
-    flushList();
-    const parts = trimmed.split(/(\*\*[^*]+\*\*)/g);
-    elements.push(
-      <p key={key++} className="text-muted mb-5 leading-relaxed">
-        {parts.map((part, i) =>
-          part.startsWith('**') && part.endsWith('**') ? (
-            <strong key={i} className="text-ink font-semibold">
-              {part.slice(2, -2)}
-            </strong>
-          ) : (
-            part
-          )
-        )}
-      </p>
-    );
-  });
-
-  flushList();
-  return elements;
-};
+import BsodErrorScreen from '../components/xp/BsodErrorScreen';
 
 const CATEGORY_LABELS = {
   'graphic-design': 'Graphic Design',
@@ -124,6 +55,7 @@ const ProjectDetail = () => {
 
   const projectTitle = project?.title || 'Portfolio Case Study';
   const projectDesc = (project?.summary || project?.description || '')
+    .replace(/<[^>]+>/g, ' ')
     .replace(/[#*_`>-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -133,7 +65,7 @@ const ProjectDetail = () => {
     title: projectTitle,
     description:
       projectDesc ||
-      'Studi kasus B2B Business Development, Systems & Operations (CRM, SQL, ERP), Digital Marketing, dan Brand Design oleh Aufa Rafii Hadibrata.',
+      'Case study in B2B Business Development, CRM, SQL, ERP Workflows, Digital Marketing, and Brand Design by Aufa Rafii Hadibrata.',
     path: `/portfolio/${project?.slug || id}`,
     image: project?.cover_image || project?.image_url || '/images/aufa-batik-laptop.jpg',
     type: 'article',
@@ -154,29 +86,18 @@ const ProjectDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center pt-16">
-        <p className="font-mono text-sm text-muted">Memuat detail studi kasus...</p>
+      <div className="min-h-screen flex items-center justify-center pt-16">
+        <p className="font-mono text-sm text-white">Loading case study...</p>
       </div>
     );
   }
 
   if (!project) {
     return (
-      <div className="pt-32 pb-20 min-h-screen bg-canvas text-ink">
-        <div className="max-w-xl mx-auto px-4 space-y-4">
-          <div className="font-mono text-xs text-muted">404 / NOT FOUND</div>
-          <h1 className="font-display font-extrabold text-3xl">Proyek tidak ditemukan</h1>
-          <p className="text-sm text-muted">
-            Studi kasus yang kamu cari tidak tersedia atau sudah dihapus dari database.
-          </p>
-          <Link
-            to="/"
-            className="min-h-[44px] inline-flex items-center px-5 py-2.5 bg-accent text-accent-ink font-mono text-xs font-semibold"
-          >
-            Kembali ke Beranda
-          </Link>
-        </div>
-      </div>
+      <BsodErrorScreen
+        code="404 : 016F : PROJECT_NOT_FOUND"
+        message={`The portfolio case study "${id}" was not found in Neon Postgres.`}
+      />
     );
   }
 
@@ -206,7 +127,7 @@ const ProjectDetail = () => {
               to={`/${project.category || 'business'}`}
               className="aero-btn-secondary min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-bold"
             >
-              Kembali ke {categoryLabel}
+              Back to {categoryLabel}
             </Link>
             {project.status_label && (
               <span className="font-mono text-xs text-accent font-semibold">{project.status_label}</span>
@@ -235,13 +156,13 @@ const ProjectDetail = () => {
             </div>
           )}
 
-          <div className="max-w-none">{renderDescription(bodyContent)}</div>
+          <div className="max-w-none">{renderRichOrMarkdown(bodyContent)}</div>
 
           {project.external_link && (
             <div className="mt-8 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="font-display font-bold text-lg text-ink">Tautan Proyek</h3>
-                <p className="text-sm text-muted">Lihat demo langsung atau referensi eksternal proyek ini.</p>
+                <h3 className="font-display font-bold text-lg text-ink">Project Link</h3>
+                <p className="text-sm text-muted">Explore the live demo or external reference for this project.</p>
               </div>
               <a
                 href={project.external_link}
@@ -249,7 +170,7 @@ const ProjectDetail = () => {
                 rel="noopener noreferrer"
                 className="aero-btn min-h-[42px] inline-flex items-center justify-center px-6 py-2.5 text-xs font-bold"
               >
-                Buka Tautan
+                Open External Link
               </a>
             </div>
           )}

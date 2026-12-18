@@ -8,7 +8,7 @@ const Business = () => (
     folderPath="C:\Aufa\Portfolio\Business"
     badgeLabel="Management & Strategy"
     heading="Business Development & Systems"
-    description="Membangun sistem operasional berkelanjutan, pemetaan alur kerja, dan strategi pertumbuhan bisnis untuk UMKM hingga perusahaan berkembang."
+    description="Building sustainable operations, structured B2B workflows, CRM pipelines, and growth systems for SMEs and scaling teams."
   />
 );
 
