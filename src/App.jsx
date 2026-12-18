@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import XpWelcomeScreen from './components/xp/XpWelcomeScreen';
+import { SiteSettingsProvider, useSiteSettings } from './context/SiteSettingsContext';
 import Home from './pages/Home';
 import Blog from './pages/Blog';
 import Streetwear from './pages/Streetwear';
@@ -22,6 +23,7 @@ import useTrafficTracker from './hooks/useTrafficTracker';
 // Wrapper to allow Navbar to check location if needed
 const AppContent = () => {
   const location = useLocation();
+  const { settings } = useSiteSettings();
   
   // Track page views for analytics
   useTrafficTracker();
@@ -35,14 +37,16 @@ const AppContent = () => {
     return sessionStorage.getItem('aufa_os_entered') === '1';
   });
 
+  const welcomeEnabled = settings?.welcomeScreen?.enabled !== false;
+
   const handleVisitorEnter = () => {
     sessionStorage.setItem('aufa_os_entered', '1');
     setHasEntered(true);
   };
 
   return (
-    <div className={`${isAdminRoute ? 'bg-slate-950 text-white' : 'aero-desktop text-ink'} min-h-screen flex flex-col`}>
-      {!isAdminRoute && !hasEntered && (
+    <div className={`${isAdminRoute ? 'bg-[#6375D6] dark:bg-[#0D1B35] text-ink' : 'aero-desktop text-ink'} min-h-screen flex flex-col`}>
+      {!isAdminRoute && welcomeEnabled && !hasEntered && (
         <XpWelcomeScreen mode="visitor" onEnter={handleVisitorEnter} />
       )}
       {!isAdminRoute && <Navbar />}
@@ -74,9 +78,11 @@ const AppContent = () => {
 
 function App() {
   return (
-    <Router>
-      <AppContent />
-    </Router>
+    <SiteSettingsProvider>
+      <Router>
+        <AppContent />
+      </Router>
+    </SiteSettingsProvider>
   );
 }
 

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { getSql, sendJson, setCors, verifyPassword, hashToken, getTokenFromRequest } from './_lib/db.js';
+import { getSql, sendJson, setCors, verifyPassword, hashPassword, hashToken, getTokenFromRequest, requireAdmin } from './_lib/db.js';
 import { ensureDatabaseReady } from './_lib/bootstrap.js';
 
 export default async function handler(req, res) {
@@ -80,6 +80,30 @@ export default async function handler(req, res) {
         token: rawToken,
         user: { id: user.id, email: user.email, name: user.name },
       });
+    }
+
+    // Change admin email / password (protected)
+    if (req.method === 'PATCH' || action === 'change-password') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return;
+      const { currentPassword, newPassword, newEmail } = req.body || {};
+      if (!currentPassword) {
+        return sendJson(res, 400, { error: 'Current password is required' });
+      }
+      const rows = await sql`SELECT id, email, password_hash FROM admin_users WHERE id = ${admin.user_id} LIMIT 1`;
+      if (rows.length === 0 || !verifyPassword(currentPassword, rows[0].password_hash)) {
+        return sendJson(res, 401, { error: 'Current password is incorrect' });
+      }
+      const targetEmail = (newEmail || rows[0].email).trim();
+      const targetHash = newPassword && newPassword.length >= 6
+        ? hashPassword(newPassword)
+        : rows[0].password_hash;
+      await sql`
+        UPDATE admin_users
+        SET email = ${targetEmail}, password_hash = ${targetHash}
+        WHERE id = ${admin.user_id}
+      `;
+      return sendJson(res, 200, { success: true, email: targetEmail });
     }
 
     return sendJson(res, 405, { error: 'Method not allowed' });

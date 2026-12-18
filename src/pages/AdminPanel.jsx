@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { adminAuth, blogStore, cvStore, aboutStore, trafficStore, messageStore, portfolioStore, mediaStore } from '../utils/adminStore';
+import { adminAuth, blogStore, cvStore, aboutStore, trafficStore, messageStore, portfolioStore, mediaStore, settingsStore } from '../utils/adminStore';
 import XpWelcomeScreen from '../components/xp/XpWelcomeScreen';
+import { SettingsCategoryEditor } from '../components/admin/SettingsCategoryEditors';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 // ─── WINDOWS XP ADMIN LOGIN SCREEN ──────────────────
 const LoginScreen = ({ onLogin }) => {
@@ -29,17 +31,6 @@ const LoginScreen = ({ onLogin }) => {
     />
   );
 };
-
-// ─── NAV ITEMS ──────────────────────────────────────
-const navItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: '📊' },
-  { id: 'blogs', label: 'Blog Posts', icon: '📝' },
-  { id: 'portfolio', label: 'Portfolio Projects', icon: '🎨' },
-  { id: 'cv', label: 'CV Editor', icon: '📄' },
-  { id: 'about', label: 'About Me', icon: '👤' },
-  { id: 'messages', label: 'Messages', icon: '📨' },
-  { id: 'traffic', label: 'Traffic', icon: '📈' },
-];
 
 // ─── DASHBOARD TAB ──────────────────────────────────
 const DashboardTab = ({ blogs, stats, messages }) => {
@@ -1111,18 +1102,34 @@ const TrafficTab = ({ stats }) => {
   );
 };
 
-// ─── MAIN ADMIN PANEL ───────────────────────────────
+const CP_CATEGORIES = [
+  { id: 'appearance', label: 'Appearance and Themes', desc: 'Site name, hero text, theme mode, logo & portraits', icon: '/icons/xp/Appearance.png', type: 'settings' },
+  { id: 'icons', label: 'Panel & Window Icons', desc: 'Swap Windows XP icons for every panel & window', icon: '/icons/xp/Folder Options.png', type: 'settings' },
+  { id: 'portfolio', label: 'Portfolio Projects', desc: 'Add, edit, feature & upload project images', icon: '/icons/xp/Briefcase.png', type: 'legacy' },
+  { id: 'blogs', label: 'Blog & Word Documents', desc: 'Write & publish Markdown articles for MS Word reader', icon: '/icons/xp/My Documents.png', type: 'legacy' },
+  { id: 'about', label: 'User Accounts & Profile', desc: 'Edit bio, work experience, education & skills', icon: '/icons/xp/User Accounts.png', type: 'legacy' },
+  { id: 'cv', label: 'CV Markdown Document', desc: 'Edit downloadable/printable CV markdown', icon: '/icons/xp/Notepad.png', type: 'legacy' },
+  { id: 'messages', label: 'Mail & Contact Inbox', desc: 'Read & manage incoming contact messages', icon: '/icons/xp/OE Create Mail.png', type: 'legacy' },
+  { id: 'traffic', label: 'Performance and Traffic', desc: 'View page views, referrers & device stats', icon: '/icons/xp/Performance.png', type: 'legacy' },
+  { id: 'welcome', label: 'Sounds & Welcome Screen', desc: 'Toggle XP Welcome Gate & startup sound', icon: '/icons/xp/Audio Devices.png', type: 'settings' },
+  { id: 'seo', label: 'SEO, GEO & Network', desc: 'Canonical URL, meta tags, social & llms.txt', icon: '/icons/xp/Network and Internet.png', type: 'settings' },
+  { id: 'security', label: 'Security Center', desc: 'Change admin email/password & verify Neon DB', icon: '/icons/xp/Security Center.png', type: 'settings' },
+  { id: 'dashboard', label: 'System Overview', desc: 'Quick summary of posts, views & inbox', icon: '/icons/xp/System Properties.png', type: 'legacy' },
+];
+
+// ─── MAIN ADMIN PANEL (WINDOWS XP CONTROL PANEL) ────
 const AdminPanel = () => {
+  const { settings } = useSiteSettings();
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState('home');
+  const [viewMode, setViewMode] = useState('category'); // 'category' | 'classic'
+  const [searchQuery, setSearchQuery] = useState('');
   const [blogs, setBlogs] = useState([]);
   const [projects, setProjects] = useState([]);
   const [messages, setMessages] = useState([]);
   const [stats, setStats] = useState({ totalViews: 0, todayViews: 0, weekViews: 0, monthViews: 0, pageViews: [], dailyViews: [], referrers: [], devices: { desktop: 0, mobile: 0, tablet: 0 }, recentVisits: [] });
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Check auth on mount
   useEffect(() => {
     const check = async () => {
       const isAuth = await adminAuth.isAuthenticated();
@@ -1136,8 +1143,8 @@ const AdminPanel = () => {
     const [blogsData, statsData, projectsData, messagesData] = await Promise.all([
       blogStore.getAll(),
       trafficStore.getStats(),
-      portfolioStore.getAll(),
-      messageStore.getList()
+      portfolioStore.getAll(true),
+      messageStore.getList(),
     ]);
     setBlogs(blogsData);
     setStats(statsData);
@@ -1151,10 +1158,20 @@ const AdminPanel = () => {
     }
   }, [authed, refreshData]);
 
+  const handleExportConfig = () => {
+    const blob = new Blob([JSON.stringify(settings, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'template.config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#0a0a1a] flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-2 border-violet-400 border-t-transparent rounded-full" />
+      <div className="min-h-screen bg-[#476BCE] flex items-center justify-center text-white font-mono text-sm">
+        Loading Control Panel...
       </div>
     );
   }
@@ -1162,44 +1179,318 @@ const AdminPanel = () => {
   if (!authed) return <LoginScreen onLogin={() => setAuthed(true)} />;
 
   const session = adminAuth.getSession();
+  const activeMeta = CP_CATEGORIES.find((c) => c.id === activeTab);
+  const filteredCategories = CP_CATEGORIES.filter(
+    (c) =>
+      c.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.desc.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
-    <>
-      <head><meta name="robots" content="noindex, nofollow" /><title>🔒 Admin Panel</title></head>
-      <div className="min-h-screen bg-[#0a0a1a] text-white flex">
-        {sidebarOpen && <div className="fixed inset-0 bg-black/60 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />}
-        <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[#0d0d20] border-r border-white/[0.06] flex flex-col transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-          <div className="p-6 border-b border-white/[0.06]">
-            <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-lg font-bold shadow-lg shadow-violet-500/20">A</div><div><p className="text-sm font-semibold text-white">Aufa Admin</p><p className="text-xs text-white/30">Portfolio CMS</p></div></div>
+    <div className="min-h-screen p-2 sm:p-5 bg-[#476BCE] dark:bg-[#0D1B35]">
+      <div className="max-w-7xl mx-auto xp-window overflow-hidden flex flex-col min-h-[calc(100vh-40px)]">
+        {/* Luna Blue Titlebar */}
+        <div className="xp-titlebar px-3 py-2 flex items-center justify-between gap-2 select-none">
+          <div className="flex items-center gap-2 min-w-0">
+            <img src="/icons/xp/Control Panel.png" alt="" className="w-4 h-4 sm:w-5 sm:h-5 object-contain shrink-0" />
+            <span className="font-display font-bold text-xs sm:text-sm text-white truncate">
+              Control Panel - {settings?.branding?.siteName || 'Aufa_OS'} CMS
+            </span>
           </div>
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-            {navItems.map((item) => (<button key={item.id} onClick={() => { setActiveTab(item.id); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === item.id ? 'bg-gradient-to-r from-violet-600/20 to-cyan-600/20 text-white border border-violet-500/20' : 'text-white/40 hover:text-white/70 hover:bg-white/[0.04]'}`}><span className="text-lg">{item.icon}</span>{item.label}</button>))}
-          </nav>
-          <div className="p-4 border-t border-white/[0.06]">
-            <div className="flex items-center gap-3 mb-3 px-2"><div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-xs font-bold">A</div><div className="flex-1 min-w-0"><p className="text-xs text-white/60 truncate">{session?.email}</p><p className="text-[10px] text-white/20">MySQL Synced</p></div></div>
-            <button onClick={async () => { await adminAuth.logout(); setAuthed(false); }} className="w-full px-4 py-2.5 rounded-xl bg-red-500/10 text-red-400 text-sm hover:bg-red-500/20 transition-all text-center">🚪 Logout</button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('home')}
+              title="Control Panel Home"
+              className="w-[22px] h-[22px] rounded-[4px] overflow-hidden hover:brightness-110"
+            >
+              <img src="/icons/controls/win-help.png" alt="Help" className="w-full h-full object-contain" />
+            </button>
+            <a
+              href="/"
+              title="Minimize to Desktop"
+              className="w-[22px] h-[22px] rounded-[4px] overflow-hidden hover:brightness-110"
+            >
+              <img src="/icons/controls/win-minimize.png" alt="Desktop" className="w-full h-full object-contain" />
+            </a>
+            <button
+              type="button"
+              onClick={async () => {
+                await adminAuth.logout();
+                setAuthed(false);
+              }}
+              title="Log Off"
+              className="w-[22px] h-[22px] rounded-[4px] overflow-hidden hover:brightness-110"
+            >
+              <img src="/icons/controls/win-close.png" alt="Log Off" className="w-full h-full object-contain" />
+            </button>
           </div>
-        </aside>
-        <main className="flex-1 min-w-0 h-screen overflow-y-auto">
-          <header className="sticky top-0 z-30 bg-[#0a0a1a]/80 backdrop-blur-xl border-b border-white/[0.06] px-6 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] transition-all"><svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg></button>
-              <div><h1 className="text-lg font-bold text-white">{navItems.find(n => n.id === activeTab)?.icon} {navItems.find(n => n.id === activeTab)?.label}</h1><p className="text-xs text-white/30">Data synced with MySQL • {new Date().toLocaleString('id-ID')}</p></div>
+        </div>
+
+        {/* Classic Menu Bar */}
+        <div className="xp-menubar px-3 py-1 flex items-center justify-between gap-4 text-xs text-ink/85 select-none">
+          <div className="flex items-center gap-4 overflow-x-auto">
+            <span>File</span>
+            <span>Edit</span>
+            <span>View</span>
+            <span>Favorites</span>
+            <span>Tools</span>
+            <span>Help</span>
+          </div>
+          <img src="/images/xp-logo.png" alt="" className="h-4 w-auto object-contain hidden sm:block" />
+        </div>
+
+        {/* Explorer Action Toolbar */}
+        <div className="xp-menubar px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('home')}
+              disabled={activeTab === 'home'}
+              className="aero-btn-secondary min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold disabled:opacity-45"
+            >
+              <img src="/icons/xp/Back.png" alt="" className="w-4 h-4 object-contain" />
+              <span>Back</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setViewMode((v) => (v === 'category' ? 'classic' : 'category'))}
+              className="aero-btn-secondary min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold"
+            >
+              <img src="/icons/xp/Folder View.png" alt="" className="w-4 h-4 object-contain" />
+              <span>{viewMode === 'category' ? 'Classic View' : 'Category View'}</span>
+            </button>
+
+            <div className="flex items-center gap-1.5 bg-surface border border-line rounded px-2.5 py-1">
+              <img src="/icons/xp/Search.png" alt="" className="w-3.5 h-3.5 object-contain" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (activeTab !== 'home') setActiveTab('home');
+                }}
+                placeholder="Search Control Panel..."
+                className="bg-transparent text-xs text-ink focus:outline-none w-36 sm:w-48"
+              />
             </div>
-            <a href="/" target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-xl bg-white/[0.04] text-white/50 hover:bg-white/[0.08] hover:text-white transition-all text-sm">🌐 View Site</a>
-          </header>
-          <div className="p-6 max-w-6xl mx-auto pb-24">
-            {activeTab === 'dashboard' && <DashboardTab blogs={blogs} stats={stats} messages={messages} />}
-            {activeTab === 'blogs' && <BlogsTab blogs={blogs} onRefresh={refreshData} />}
-            {activeTab === 'portfolio' && <PortfolioTab projects={projects} onRefresh={refreshData} />}
-            {activeTab === 'cv' && <CvTab />}
-            {activeTab === 'about' && <AboutTab />}
-            {activeTab === 'messages' && <MessagesTab messages={messages} onRefresh={refreshData} />}
-            {activeTab === 'traffic' && <TrafficTab stats={stats} />}
           </div>
-        </main>
+
+          <div className="flex items-center gap-2">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="aero-btn min-h-[34px] inline-flex items-center px-3.5 py-1 text-xs font-bold"
+            >
+              View Live Site
+            </a>
+          </div>
+        </div>
+
+        {/* Classic Address Bar */}
+        <div className="xp-menubar px-3 py-1.5 flex items-center gap-2 text-xs">
+          <span className="text-muted font-semibold shrink-0">Address</span>
+          <div className="flex-1 flex items-center gap-2 bg-surface border border-line rounded px-2.5 py-1 min-w-0">
+            <img
+              src={activeMeta?.icon || '/icons/xp/Control Panel.png'}
+              alt=""
+              className="w-4 h-4 object-contain shrink-0"
+            />
+            <span className="font-mono text-xs text-ink truncate">
+              Control Panel{activeMeta ? ` \\ ${activeMeta.label}` : ''}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('home')}
+            className="px-3 py-1 rounded bg-[#3E9D22] text-white font-bold text-xs border border-[#256D11]"
+          >
+            Go
+          </button>
+        </div>
+
+        {/* Main Split Body: Left Task Pane + Right Periwinkle Canvas (Ref 2) */}
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
+          {/* Left XP Gradient Task Pane */}
+          <aside
+            className="lg:col-span-3 p-4 space-y-4 border-b lg:border-b-0 lg:border-r border-[#4A68BD]"
+            style={{
+              background: 'linear-gradient(180deg, #7AA1E6 0%, #6384D6 100%)',
+            }}
+          >
+            {/* Card 1: Control Panel */}
+            <div className="rounded-t-md overflow-hidden border border-white/60 shadow">
+              <div className="px-3 py-2 bg-gradient-to-r from-[#2159D6] to-[#3B76EA] text-white font-bold text-xs">
+                Control Panel
+              </div>
+              <div className="p-3 bg-[#D6DFF7] text-[#102038] space-y-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setViewMode((v) => (v === 'category' ? 'classic' : 'category'))}
+                  className="flex items-center gap-2 font-semibold text-[#1844A8] hover:underline text-left w-full"
+                >
+                  <img src="/icons/xp/Folder Options.png" alt="" className="w-4 h-4 object-contain" />
+                  <span>{viewMode === 'category' ? 'Switch to Classic View' : 'Switch to Category View'}</span>
+                </button>
+                {activeTab !== 'home' && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('home')}
+                    className="flex items-center gap-2 font-semibold text-[#1844A8] hover:underline text-left w-full"
+                  >
+                    <img src="/icons/xp/Back.png" alt="" className="w-4 h-4 object-contain" />
+                    <span>Pick a Category (Home)</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Card 2: See Also */}
+            <div className="rounded-t-md overflow-hidden border border-white/60 shadow">
+              <div className="px-3 py-2 bg-gradient-to-r from-[#2159D6] to-[#3B76EA] text-white font-bold text-xs">
+                See Also
+              </div>
+              <div className="p-3 bg-[#D6DFF7] text-[#102038] space-y-2.5 text-xs">
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 font-semibold text-[#1844A8] hover:underline"
+                >
+                  <img src="/icons/xp/Desktop.png" alt="" className="w-4 h-4 object-contain" />
+                  <span>Preview Live Desktop</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleExportConfig}
+                  className="flex items-center gap-2 font-semibold text-[#1844A8] hover:underline text-left w-full"
+                >
+                  <img src="/icons/xp/Notepad.png" alt="" className="w-4 h-4 object-contain" />
+                  <span>Export template.config.json</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => settingsStore.runSetup().then(() => refreshData())}
+                  className="flex items-center gap-2 font-semibold text-[#1844A8] hover:underline text-left w-full"
+                >
+                  <img src="/icons/xp/Performance.png" alt="" className="w-4 h-4 object-contain" />
+                  <span>Sync Neon Postgres</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await adminAuth.logout();
+                    setAuthed(false);
+                  }}
+                  className="flex items-center gap-2 font-bold text-[#A62116] hover:underline text-left w-full pt-1 border-t border-[#B0C2EB]"
+                >
+                  <img src="/icons/xp/Key.png" alt="" className="w-4 h-4 object-contain" />
+                  <span>Log Off ({session?.email || 'Admin'})</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Periwinkle Main Canvas */}
+          <main className="lg:col-span-9 p-5 sm:p-8 bg-[#6375D6] dark:bg-[#13223D] overflow-y-auto">
+            {activeTab === 'home' ? (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white drop-shadow-sm">
+                    {viewMode === 'category' ? 'Pick a category' : 'Control Panel - Classic View'}
+                  </h1>
+                  <span className="font-mono text-xs text-white/85">
+                    {projects.length} projects | {blogs.length} blogs | {messages.length} messages
+                  </span>
+                </div>
+
+                {viewMode === 'category' ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {filteredCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setActiveTab(cat.id)}
+                        className="group text-left p-3.5 rounded-lg hover:bg-white/15 border border-transparent hover:border-white/30 transition-all flex items-start gap-3.5"
+                      >
+                        <img
+                          src={cat.icon}
+                          alt={cat.label}
+                          className="w-11 h-11 object-contain shrink-0 drop-shadow-md group-hover:scale-105 transition-transform"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-display font-bold text-base text-white group-hover:underline">
+                            {cat.label}
+                          </div>
+                          <div className="text-xs text-[#E4ECFF] mt-0.5 leading-snug">
+                            {cat.desc}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-5 rounded-md bg-surface text-ink border border-line grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {filteredCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setActiveTab(cat.id)}
+                        className="p-3 rounded border border-transparent hover:border-accent hover:bg-elevated flex flex-col items-center text-center gap-2 transition-colors"
+                      >
+                        <img src={cat.icon} alt={cat.label} className="w-10 h-10 object-contain" />
+                        <span className="text-xs font-semibold text-ink leading-tight">{cat.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {activeMeta?.icon && (
+                      <img src={activeMeta.icon} alt="" className="w-8 h-8 object-contain" />
+                    )}
+                    <div>
+                      <h1 className="font-display font-extrabold text-xl sm:text-2xl text-white">
+                        {activeMeta?.label}
+                      </h1>
+                      <p className="text-xs text-[#E4ECFF]">{activeMeta?.desc}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('home')}
+                    className="aero-btn-secondary px-4 py-1.5 text-xs font-bold"
+                  >
+                    Back to Categories
+                  </button>
+                </div>
+
+                {activeMeta?.type === 'settings' ? (
+                  <div className="p-5 sm:p-6 rounded-md bg-surface text-ink border border-line shadow-lg">
+                    <SettingsCategoryEditor section={activeTab} />
+                  </div>
+                ) : (
+                  <div className="p-5 sm:p-6 rounded-md bg-[#0F1B33] text-white border border-[#2B456B] shadow-lg">
+                    {activeTab === 'dashboard' && <DashboardTab blogs={blogs} stats={stats} messages={messages} />}
+                    {activeTab === 'blogs' && <BlogsTab blogs={blogs} onRefresh={refreshData} />}
+                    {activeTab === 'portfolio' && <PortfolioTab projects={projects} onRefresh={refreshData} />}
+                    {activeTab === 'cv' && <CvTab />}
+                    {activeTab === 'about' && <AboutTab />}
+                    {activeTab === 'messages' && <MessagesTab messages={messages} onRefresh={refreshData} />}
+                    {activeTab === 'traffic' && <TrafficTab stats={stats} />}
+                  </div>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 

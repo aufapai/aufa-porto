@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom';
 import { createTimeline, stagger } from 'animejs';
 import { useAnimeScope } from '../../hooks/useAnimeScope';
 import { aboutStore } from '../../utils/adminStore';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import XpWindow from '../xp/XpWindow';
 
 const Hero = () => {
+  const { settings } = useSiteSettings();
+  const branding = settings?.branding || {};
   const [profile, setProfile] = useState({
-    name: "Aufa Rafii' Hadibrata",
-    headline: 'Business Development, Process Systems & Visual Brand Strategist',
+    name: branding.ownerName || "Aufa Rafii' Hadibrata",
+    headline: branding.tagline || 'Business Development, Process Systems & Visual Brand Strategist',
     availability_status: 'Open for Business Growth, Systems & Branding Projects',
   });
 
@@ -49,31 +52,32 @@ const Hero = () => {
           {/* Left Main Welcome Window */}
           <div className="lg:col-span-7 space-y-5">
             <XpWindow
-              title="Welcome to Aufa_OS.exe"
-              subtitle="C:\Users\Aufa\Desktop"
+              title={`Welcome to ${branding.siteName || 'Aufa_OS'}.exe`}
+              subtitle="C:\Users\Desktop"
+              windowKey="hero"
+              helpText="Ini adalah jendela utama portofolio. Semua teks, ikon, dan proyek di sini bisa diedit melalui Control Panel CMS (/admin)."
               menuItems={['File', 'Portfolio', 'Blog', 'About', 'Help']}
               statusLeft={profile.availability_status}
-              statusRight="Ready | Bogor, ID"
+              statusRight={`Ready | ${branding.locationLabel || 'Bogor, ID'}`}
               className="xp-pop"
               bodyClassName="p-6 sm:p-8 space-y-5"
             >
               <div className="space-y-3">
                 <div className="inline-flex items-center gap-2 font-mono text-xs text-accent font-semibold">
-                  <span>SYSTEM PROFILE // IPB BUSINESS &amp; CREATIVE SYSTEMS</span>
+                  <span>SYSTEM PROFILE // {branding.ownerRole || 'IPB BUSINESS & CREATIVE SYSTEMS'}</span>
                 </div>
 
                 <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-ink leading-tight tracking-tight">
-                  Halo, saya {profile.name}
+                  {branding.heroTitle || `Halo, saya ${profile.name}`}
                 </h1>
 
                 <p className="text-base sm:text-lg font-semibold text-accent">
-                  {profile.headline}
+                  {branding.tagline || profile.headline}
                 </p>
 
                 <p className="text-sm sm:text-base text-muted leading-relaxed">
-                  Saya membantu UMKM dan perusahaan berkembang membangun alur kerja operasional yang
-                  rapi, merancang strategi pertumbuhan digital, sekaligus mengeksekusi identitas
-                  visual dan brand yang berkarakter.
+                  {branding.heroDescription ||
+                    'Saya membantu UMKM dan perusahaan berkembang membangun alur kerja operasional yang rapi, merancang strategi pertumbuhan digital, sekaligus mengeksekusi identitas visual dan brand yang berkarakter.'}
                 </p>
               </div>
 
@@ -134,6 +138,7 @@ const Hero = () => {
             {/* Classic XP System Dialog (inspired by Ref 1 & Ref 3) */}
             <XpWindow
               title="System message"
+              windowKey="systemDialog"
               menuItems={[]}
               collapsible={false}
               className="xp-pop max-w-lg"
@@ -167,7 +172,9 @@ const Hero = () => {
           {/* Right Overlapping XP Picture Viewer Collage with Aufa's Real Photos (Uncropped) */}
           <div className="lg:col-span-5 space-y-4">
             <XpWindow
-              title="Picture Viewer - aufa_batik_cutout.png"
+              title="Picture Viewer - portrait_cutout.png"
+              windowKey="pictureViewer"
+              helpText="Foto utama dengan background transparan. Kamu bisa mengganti foto ini melalui Control Panel -> Appearance & Themes."
               menuItems={['File', 'Edit', 'View', 'Image']}
               statusLeft="100% Uncropped | Transparent Cutout"
               statusRight="IMG_01"
@@ -176,8 +183,8 @@ const Hero = () => {
             >
               <div className="w-full flex items-end justify-center">
                 <img
-                  src="/images/aufa-batik-cutout.png"
-                  alt="Aufa Rafii Hadibrata bekerja dengan laptop mengenakan kemeja batik"
+                  src={branding.cutoutPortraitUrl || '/images/aufa-batik-cutout.png'}
+                  alt={branding.ownerName || 'Aufa Rafii Hadibrata'}
                   className="w-full max-h-[360px] object-contain object-bottom drop-shadow-xl"
                 />
               </div>
@@ -186,6 +193,7 @@ const Hero = () => {
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
               <XpWindow
                 title="Portrait_02.jpg"
+                windowKey="pictureViewer"
                 menuItems={[]}
                 collapsible={false}
                 className="xp-pop sm:col-span-7"
@@ -193,8 +201,8 @@ const Hero = () => {
               >
                 <div className="w-full overflow-hidden rounded border border-line bg-surface flex items-center justify-center">
                   <img
-                    src="/images/aufa-casual-portrait.jpg"
-                    alt="Potret kasual Aufa Rafii Hadibrata"
+                    src={branding.casualPortraitUrl || '/images/aufa-casual-portrait.jpg'}
+                    alt={`Potret kasual ${branding.ownerName || 'Aufa Rafii Hadibrata'}`}
                     className="w-full max-h-[240px] object-contain"
                   />
                 </div>
@@ -202,6 +210,7 @@ const Hero = () => {
 
               <XpWindow
                 title="Now Playing"
+                windowKey="nowPlaying"
                 menuItems={[]}
                 collapsible={false}
                 className="xp-pop sm:col-span-5"

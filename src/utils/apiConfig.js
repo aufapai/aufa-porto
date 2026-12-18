@@ -39,6 +39,11 @@ export const API = {
   portfolioFeatured: `${API_BASE_URL}/portfolio?featured=1`,
   portfolioCategory: (cat) => `${API_BASE_URL}/portfolio?category=${encodeURIComponent(cat)}`,
 
+  // Site Settings (XP Control Panel CMS)
+  settings: `${API_BASE_URL}/settings`,
+  setupDb: `${API_BASE_URL}/setup`,
+  changePassword: `${API_BASE_URL}/auth?action=change-password`,
+
   // Media Upload (Vercel Blob)
   upload: `${API_BASE_URL}/upload`,
 };

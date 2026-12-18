@@ -1,16 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 
 const Footer = () => {
+  const { settings } = useSiteSettings();
+  const branding = settings?.branding || {};
+  const seoGeo = settings?.seoGeo || {};
+
   return (
     <footer className="pb-16 pt-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto xp-window px-4 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-0.5">
           <div className="font-display font-bold text-sm text-ink">
-            Aufa Rafii&apos; Hadibrata / Aufa_OS v2
+            {branding.ownerName || "Aufa Rafii' Hadibrata"} / {branding.siteName || 'Aufa_OS'}
           </div>
           <p className="text-xs text-muted font-mono">
-            Bogor, Indonesia | Powered by Neon Postgres + Anime.js v4
+            {branding.locationLabel || 'Bogor, Indonesia'} | {branding.footerNote || 'Powered by Neon Postgres + Anime.js v4'}
           </p>
         </div>
 
@@ -24,16 +29,18 @@ const Footer = () => {
           <Link to="/blog" className="text-muted hover:text-accent transition-colors">
             Blog
           </Link>
+          {seoGeo.linkedinUrl && (
+            <a
+              href={seoGeo.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted hover:text-accent transition-colors"
+            >
+              LinkedIn
+            </a>
+          )}
           <a
-            href="https://www.linkedin.com/in/aufa-hadibrata/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted hover:text-accent transition-colors"
-          >
-            LinkedIn
-          </a>
-          <a
-            href="mailto:aufatea1@gmail.com"
+            href={`mailto:${seoGeo.email || 'aufatea1@gmail.com'}`}
             className="text-muted hover:text-accent transition-colors"
           >
             Email

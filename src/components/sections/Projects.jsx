@@ -71,6 +71,8 @@ const Projects = () => {
         <XpWindow
           title="Portfolio Explorer - Selected Works & Case Studies"
           subtitle={`C:\\Aufa\\Portfolio\\${activePath}`}
+          windowKey="portfolio"
+          helpText="Daftar proyek dan studi kasus ini diambil langsung dari Neon Postgres. Kamu dapat menambah, mengedit, atau menandai Featured dari Control Panel (/admin)."
           menuItems={['File', 'Edit', 'View', 'Favorites', 'Tools']}
           statusLeft={`${filtered.length} object(s) | Live from Neon Postgres`}
           statusRight="My Computer"

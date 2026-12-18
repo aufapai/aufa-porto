@@ -1,195 +1,78 @@
-# ⚡ Aufa Rafi — Personal Portfolio & Creative Showcase
+# WinXP & Frutiger Aero Portfolio CMS Bootstrap
 
-<div align="center">
+An open-source, CMS-driven personal portfolio and blog starter built with **React 19**, **Vite 7**, **Tailwind CSS 3**, **Anime.js v4**, **Vercel Serverless Functions**, and **Neon Postgres**.
 
-![React](https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-7.2-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![React Router](https://img.shields.io/badge/React_Router-7.1-CA4245?style=for-the-badge&logo=react-router&logoColor=white)
-![cPanel Git](https://img.shields.io/badge/cPanel-Git_Deploy-FF6C2C?style=for-the-badge&logo=cpanel&logoColor=white)
-
-**Modern, High-Performance, and Dynamic Personal Portfolio Website**
-
-🌐 **Live Website:** [https://aufarafii.id](https://aufarafii.id)
-
-</div>
+Designed as a nostalgic **Windows XP Luna + Frutiger Aero** desktop OS (`Bliss Day` and `Night Aero` modes) complete with a **Windows XP Welcome Screen + startup sound**, **Microsoft Word XP Blog Reader**, **1:1 glossy window controls**, and a **Windows XP Control Panel CMS** (`/admin`) where you can customize branding, panel icons, portfolio projects, blog posts, CV/About data, SEO/GEO tags, and admin security without touching code.
 
 ---
 
-## 📌 Ringkasan Proyek
+## Key Features
 
-Website portofolio interaktif dan modern yang dibangun untuk merepresentasikan karya, keahlian, dan layanan profesional dari **Aufa Rafi**. Dibangun dengan teknologi frontend mutakhir (**React 19**, **Vite 7**, **Tailwind CSS**, dan **React Router 7**) dengan sistem deployment otomatis langsung melalui **cPanel Git Version Control**.
-
----
-
-## ✨ Fitur Utama
-
-- 🎨 **Modern Dark Aesthetic**: Desain gelap premium dengan kontras tinggi, aksen dinamis, dan tipografi modern.
-- 📱 **Fully Responsive**: Tampilan adaptif sempurna untuk Smartphone, Tablet, hingga Desktop/Ultra-wide.
-- 🧭 **Multi-Category Creative Showcase**:
-  - **Streetwear**: Desain visual dan identitas produk fashion/streetwear.
-  - **Business**: Portofolio strategi & operasional bisnis.
-  - **Graphic Design**: Karya visual branding, logo, dan periklanan.
-  - **Digital Marketing**: Kampanye pemasaran digital dan analitik performa.
-  - **UI/UX**: Desain antarmuka pengguna interaktif dan ramah pengguna.
-- 📝 **Blog & Insights**: Artikel mendalam seputar transformasi bisnis dan industri kreatif.
-- 📬 **Interactive Contact**: Form dan navigasi kontak langsung yang responsif.
-- 🚀 **Production-Ready SPA Routing**: Terintegrasi dengan `.htaccess` Apache Rewrite Engine sehingga reload/refresh URL tidak akan menghasilkan error 404 di hosting cPanel.
-- ⚡ **Zero-Friction Git Deployment**: Deploy otomatis ke server cPanel menggunakan `.cpanel.yml` tanpa perlu FTP / WinSCP manual.
+- **Authentic Windows XP & Frutiger Aero Shell:**
+  - Interactive `<XpWindow>` containers with 1:1 glossy Luna Minimize, Maximize/Restore, Help, and Close buttons.
+  - Bottom Windows XP Start Taskbar with live clock, 2-column Start Menu, and Day/Night theme switcher.
+  - Optional XP Welcome Screen with startup audio (`/audio/xp-startup.mp3`) and matching `/admin` XP login screen.
+- **Microsoft Word XP Blog Reader:**
+  - Markdown articles render inside an authentic Word XP document workspace (`<slug>.doc - Microsoft Word`) with formatting toolbar, ruler, and print support.
+- **Windows XP Control Panel CMS (`/admin`):**
+  - Modeled after the classic XP Control Panel (Category View + Classic View toggle).
+  - **Appearance & Themes:** Edit site name, tagline, hero copy, theme mode, transparent logo, and portraits.
+  - **Panel & Window Icons:** Swap icons for every window from the bundled 35-icon XP Icon Pack or upload custom 1:1 PNGs via Vercel Blob.
+  - **Portfolio, Blog, About/CV, Inbox & Analytics:** Full CRUD backed by Neon Postgres.
+  - **Security Center:** Update admin email/password (`scrypt` hashed) and verify database schema in one click.
+- **SEO & GEO Ready:**
+  - Dynamic `<title>`, Open Graph, canonical URLs, Schema.org `@graph` JSON-LD (`Person`, `CreativeWork`, `BlogPosting`, `ProfilePage`), and `/llms.txt`.
+- **One-Command Bootstrap Package Export:**
+  - Run `npm run pack:template` to generate a clean, personal-data-free starter zip (`dist-template/winxp-aero-portfolio-starter.zip`) ready to share or upload as a GitHub Release.
 
 ---
 
-## 🛠️ Tech Stack & Ekosistem
+## Quick Start (Local Development)
 
-| Lapisan | Teknologi | Kegunaan |
-| :--- | :--- | :--- |
-| **Frontend Framework** | React 19 | UI Component Architecture |
-| **Build Tool & Bundler** | Vite 7 | Lightning-fast HMR & Production Minification |
-| **Styling** | Tailwind CSS 3 + PostCSS | Utility-first CSS dengan custom palet tema |
-| **Routing** | React Router DOM 7 | Client-side routing dengan hashless Clean URLs |
-| **Hosting & Web Server** | cPanel Apache Server | HTTP/2 Server Hosting di `aufarafii.id` |
-| **Automation** | cPanel Git Engine (`.cpanel.yml`) | Automated continuous deployment pipeline |
-
----
-
-## 📂 Struktur Direktori
-
-```text
-aufa-porto/
-├── .cpanel.yml            # Skrip otomatisasi deployment cPanel
-├── .gitignore             # File-file yang dikecualikan dari Git
-├── index.html             # Entry point HTML aplikasi
-├── package.json           # Dependensi dan scripts
-├── postcss.config.cjs     # Konfigurasi PostCSS
-├── tailwind.config.cjs    # Konfigurasi kustom tema Tailwind
-├── vite.config.js         # Konfigurasi Vite bundler
-├── public/                # Asset publik statis
-│   ├── .htaccess          # Konfigurasi mod_rewrite untuk React Router di Apache
-│   ├── robots.txt         # Konfigurasi SEO crawler
-│   ├── sitemap.xml        # Peta situs untuk Google Search Console
-│   └── images/            # Asset gambar publik
-├── src/                   # Source code utama
-│   ├── App.jsx            # Routing dan root container
-│   ├── main.jsx           # React bootstrap entry
-│   ├── index.css          # Tailwind base & global styles
-│   ├── components/        # Komponen UI modular (Navbar, Card, dll.)
-│   └── pages/             # Halaman-halaman website (Home, About, Showcase, Blog)
-└── dist/                  # Hasil kompilasi produksi siap rilis (di-deploy ke cPanel)
-```
+1. **Clone & Install**
+   ```bash
+   git clone <your-repo-url>
+   cd <repo-folder>
+   npm install
+   ```
+2. **Configure Environment**
+   Copy `.env.example` to `.env.local` and set your Neon `DATABASE_URL` plus initial admin credentials.
+3. **Customize `template.config.json` (Optional)**
+   Edit `template.config.json` at the repo root for instant zero-code defaults (branding, icons, welcome screen, and SEO/GEO), or edit everything later via `/admin`.
+4. **Run Locally**
+   ```bash
+   npm run dev
+   ```
+   To test Vercel `/api/*` serverless routes locally, run `vercel dev`.
 
 ---
 
-## 🚀 Panduan Pengembangan Lokal
+## Deploy to Vercel + Neon Postgres
 
-### 1. Prasyarat
-- **Node.js**: Versi 18.x atau 20.x+
-- **npm** atau **yarn/pnpm**
-- **Git**
+1. Push your repository to GitHub and import it into **Vercel**.
+2. Connect **Neon Postgres** in Vercel Storage (automatically sets `DATABASE_URL`).
+3. *(Optional)* Connect **Vercel Blob** in Vercel Storage to enable direct image/icon uploads inside `/admin` (`BLOB_READ_WRITE_TOKEN`).
+4. Once deployed, initialize the 9 Neon Postgres tables in one step by visiting:
+   ```text
+   https://<your-domain>.vercel.app/api/setup
+   ```
+   Or log in directly at `/admin` (default seed credentials if `ADMIN_SEED_PASSWORD` is unset: `aufatea1@gmail.com` / `1234aufa` — change immediately in **Control Panel -> Security Center**).
 
-### 2. Instalasi Dependensi
+---
+
+## Creating a Clean Downloadable Bootstrap Package
+
+To generate a clean, reusable starter `.zip` without personal data or build caches:
+
 ```bash
-git clone https://github.com/aufapai/aufa-porto.git
-cd aufa-porto
-npm install
+npm run pack:template
 ```
 
-### 3. Menjalankan Mode Development
-```bash
-npm run dev
-```
-Buka browser pada alamat `http://localhost:5173`.
-
-### 4. Melakukan Build untuk Produksi
-```bash
-npm run build
-```
-Hasil build akan ter-generate di folder `dist/` yang mencakup file HTML, CSS/JS ter-minifikasi, asset gambar, dan `.htaccess`.
+This outputs `dist-template/winxp-aero-portfolio-starter.zip`, which you can attach to GitHub Releases or distribute as a standalone bootstrap starter.
 
 ---
 
-## 🚢 Panduan Deployment cPanel Git (Otomatis & Anti Ribet)
+## License & Attribution
 
-Website ini telah dikonfigurasi dengan file `.cpanel.yml` agar dapat langsung di-deploy melalui fitur **Git™ Version Control** di cPanel tanpa perlu upload manual melalui File Manager atau WinSCP.
-
-### ⚙️ Cara Kerja `.cpanel.yml`
-File `.cpanel.yml` di-root repository bertindak sebagai instruksi eksekusi bagi cPanel:
-```yaml
----
-deployment:
-  tasks:
-    - export DEPLOYPATH=/home/aufarafi/public_html/
-    - /bin/cp -rf dist/* $DEPLOYPATH
-    - /bin/cp -f dist/.htaccess $DEPLOYPATH
-```
-Saat Anda menekan tombol **Deploy**, cPanel akan mengekstrak file dari folder `dist/` dan memindahkannya ke target folder `/home/aufarafi/public_html/` lengkap beserta konfigurasi `.htaccess`.
-
----
-
-### 📋 Alur Rilis / Update Website (Workflow)
-
-Setiap kali Anda selesai melakukan perubahan kode:
-
-#### Langkah 1: Build dan Commit dari Lokal
-```bash
-# 1. Jalankan build produksi
-npm run build
-
-# 2. Stage seluruh perubahan (termasuk folder dist dan .cpanel.yml)
-git add .
-
-# 3. Buat commit
-git commit -m "feat: deskripsi perubahan fitur"
-
-# 4. Push ke GitHub repository
-git push origin main
-```
-
-#### Langkah 2: Deploy di cPanel
-1. Buka **cPanel** akun Anda (`https://aufarafii.id:2083`).
-2. Masuk ke menu **Git™ Version Control**.
-3. Klik tombol **Manage** pada repository `aufa-porto` (`/home/aufarafi/repositories/aufa-porto`).
-4. Klik tab **Pull or Deploy**.
-5. Klik **Update from Remote** (untuk menarik commit terbaru dari GitHub).
-6. Klik **Deploy HEAD Commit**.
-7. Selesai! Perubahan langsung aktif di [https://aufarafii.id](https://aufarafii.id).
-
----
-
-### ⚡ Opsional: Setup Auto-Deploy via GitHub Webhook (100% Otomatis)
-Jika Anda ingin agar setiap kali Anda `git push origin main` website langsung ter-update otomatis tanpa perlu login ke cPanel:
-
-1. Di cPanel **Git™ Version Control** > **Manage** repository Anda.
-2. Cari bagian **Clone URL** atau **Webhook URL**. cPanel menyediakan URL webhook khusus.
-3. Buka repository Anda di **GitHub** > **Settings** > **Webhooks** > **Add webhook**.
-4. Masukkan **Payload URL** dari cPanel tersebut, pilih `application/json`, dan trigger pada event `Just the push event`.
-5. Sekarang setiap kali ada push ke branch `main`, cPanel akan otomatis menjalankan pull dan deploy!
-
----
-
-## 🌐 Konfigurasi React Router Apache (.htaccess)
-
-Agar rute halaman seperti `/about`, `/contact`, `/streetwear`, dan artikel blog tidak mengalami error **404 Not Found** saat halaman di-refresh, file `public/.htaccess` telah dikonfigurasi:
-
-```apache
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_FILENAME} !-l
-  RewriteRule . /index.html [L]
-</IfModule>
-```
-File ini otomatis tersalin ke dalam folder `dist/` saat proses build, dan dipindahkan ke `public_html` oleh `.cpanel.yml`.
-
----
-
-## 👤 Author & Kontak
-
-- **Aufa Rafi**
-- Website: [aufarafii.id](https://aufarafii.id)
-- GitHub: [@aufapai](https://github.com/aufapai)
-
----
-*Dikelola dengan ❤️ menggunakan React, Vite, dan cPanel Git Deployment.*
+- Source code and architecture are released under the [MIT License](LICENSE).
+- Windows XP and Frutiger Aero styling elements are nostalgic community tributes. All logos, icons, and startup audio can be replaced directly inside the Control Panel CMS for custom or commercial branding.

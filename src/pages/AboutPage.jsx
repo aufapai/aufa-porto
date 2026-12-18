@@ -365,6 +365,7 @@ const AboutPage = () => {
         <XpWindow
           title="About_Aufa.exe - Full Curriculum Vitae & Experience"
           subtitle="C:\Users\Aufa\Documents\About_Aufa.doc"
+          windowKey="about"
           menuItems={['File', 'Profile', 'Experience', 'Education', 'Skills', 'Help']}
           statusLeft="Synced with Neon Postgres CMS"
           statusRight="Aufa Rafii' Hadibrata"

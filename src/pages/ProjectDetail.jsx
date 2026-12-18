@@ -195,6 +195,7 @@ const ProjectDetail = () => {
         <XpWindow
           title={`${project.title} - Case Study Viewer`}
           subtitle={`C:\\Aufa\\Portfolio\\${project.category || 'project'}`}
+          windowKey="portfolio"
           menuItems={['File', 'Edit', 'View', 'Help']}
           statusLeft={project.status_label || 'Verified Case Study'}
           statusRight={categoryLabel}

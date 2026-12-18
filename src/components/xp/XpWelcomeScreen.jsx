@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 
-function playXpStartupSound() {
+function playXpStartupSound(soundUrl = '/audio/xp-startup.mp3') {
   try {
-    const audio = new Audio('/audio/xp-startup.mp3');
+    const audio = new Audio(soundUrl || '/audio/xp-startup.mp3');
     audio.volume = 0.65;
     audio.play().catch(() => {});
   } catch {
@@ -18,24 +19,35 @@ const XpWelcomeScreen = ({
   error = '',
   loading = false,
 }) => {
-  const [email, setEmail] = useState('aufatea1@gmail.com');
+  const { settings } = useSiteSettings();
+  const branding = settings?.branding || {};
+  const welcome = settings?.welcomeScreen || {};
+
+  const [email, setEmail] = useState(settings?.seoGeo?.email || 'aufatea1@gmail.com');
   const [password, setPassword] = useState('');
   const [entering, setEntering] = useState(false);
+
+  const logoSrc = branding.welcomeLogoUrl || '/images/xp-logo.png';
+  const avatarSrc = branding.avatarUrl || '/images/aufa-batik-laptop.jpg';
+  const ownerName = branding.ownerName || "Aufa Rafii' Hadibrata";
+  const ownerRole = branding.ownerRole || 'B2B Business Dev, Systems & Brand';
+  const soundEnabled = welcome.soundEnabled !== false;
+  const soundUrl = welcome.soundUrl || '/audio/xp-startup.mp3';
 
   const handleVisitorEnter = (withSound = true) => {
     if (entering) return;
     setEntering(true);
-    if (withSound) playXpStartupSound();
+    if (withSound && soundEnabled) playXpStartupSound(soundUrl);
     setTimeout(() => {
       if (onEnter) onEnter();
-    }, withSound ? 650 : 120);
+    }, withSound && soundEnabled ? 650 : 120);
   };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!onAdminSubmit) return;
     const ok = await onAdminSubmit(email, password);
-    if (ok) playXpStartupSound();
+    if (ok && soundEnabled) playXpStartupSound(soundUrl);
   };
 
   return (
@@ -60,22 +72,24 @@ const XpWelcomeScreen = ({
       {/* Main Split Center */}
       <div className="flex-1 flex items-center justify-center px-5 sm:px-10 py-8 overflow-y-auto">
         <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 items-center gap-8 md:gap-0">
-          {/* Left Side: Windows XP Logo + Instruction */}
+          {/* Left Side: Transparent Windows XP Logo + Instruction */}
           <div className="md:col-span-5 md:pr-10 flex flex-col items-center md:items-end text-center md:text-right space-y-4">
             <div className="flex flex-col items-center md:items-end gap-2">
               <img
-                src="/images/xp-logo.png"
+                src={logoSrc}
                 alt="Windows XP"
-                className="h-16 sm:h-20 w-auto object-contain drop-shadow-md bg-white/95 px-3 py-2 rounded-lg border border-white/60"
+                className="h-16 sm:h-24 w-auto object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
               />
               <div className="font-display font-extrabold text-xl sm:text-2xl text-white tracking-tight drop-shadow">
-                {mode === 'admin' ? 'Aufa_OS Control Panel' : 'Aufa_OS Portfolio'}
+                {mode === 'admin'
+                  ? welcome.adminTitle || 'Aufa_OS Control Panel'
+                  : welcome.title || 'Aufa_OS Portfolio'}
               </div>
             </div>
             <p className="text-sm sm:text-base text-white/95 font-medium drop-shadow-sm max-w-xs">
               {mode === 'admin'
-                ? 'Type your password to manage Neon Postgres CMS'
-                : 'To begin, click your user name'}
+                ? welcome.adminPromptText || 'Type your password to manage Neon Postgres CMS'
+                : welcome.promptText || 'To begin, click your user name'}
             </p>
           </div>
 
@@ -104,17 +118,17 @@ const XpWelcomeScreen = ({
                 >
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg border-[3px] border-[#F8D45C] bg-white overflow-hidden shrink-0 shadow-md">
                     <img
-                      src="/images/aufa-batik-laptop.jpg"
-                      alt="Aufa Rafii Hadibrata"
+                      src={avatarSrc}
+                      alt={ownerName}
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="font-display font-bold text-lg sm:text-xl text-white truncate">
-                      Aufa Rafii&apos; Hadibrata
+                      {ownerName}
                     </div>
                     <div className="text-xs sm:text-sm text-[#D6E4FF] mt-0.5">
-                      {entering ? 'Welcome...' : 'B2B Business Dev, Systems & Brand'}
+                      {entering ? 'Welcome...' : ownerRole}
                     </div>
                     <div className="text-[11px] font-mono text-[#FCE588] mt-1">
                       {entering ? 'Loading Desktop...' : 'Click to log on (with XP startup sound)'}
@@ -144,7 +158,7 @@ const XpWelcomeScreen = ({
                     onClick={() => sessionStorage.setItem('aufa_os_entered', '1')}
                     className="underline hover:text-white font-mono"
                   >
-                    Admin Login (/admin)
+                    Control Panel (/admin)
                   </Link>
                 </div>
               </div>
@@ -160,15 +174,15 @@ const XpWelcomeScreen = ({
                 <div className="flex items-start gap-4">
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg border-[3px] border-[#F8D45C] bg-white overflow-hidden shrink-0 shadow-md">
                     <img
-                      src="/images/aufa-batik-laptop.jpg"
-                      alt="Aufa Admin"
+                      src={avatarSrc}
+                      alt={ownerName}
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
                   <div className="min-w-0 flex-1 space-y-2.5">
                     <div>
                       <div className="font-display font-bold text-lg text-white leading-tight">
-                        Aufa Rafii&apos; (Admin)
+                        {branding.siteName || 'Aufa_OS'} Admin
                       </div>
                       <label htmlFor="xp-admin-email" className="block text-[11px] text-[#D6E4FF] mt-1">
                         Account email
@@ -201,7 +215,7 @@ const XpWelcomeScreen = ({
                         <button
                           type="submit"
                           disabled={loading}
-                          aria-label="Sign in to Admin CMS"
+                          aria-label="Sign in to Control Panel CMS"
                           className="w-10 h-10 rounded-md border border-white/85 flex items-center justify-center text-white font-extrabold text-sm shrink-0 shadow-md hover:brightness-110 disabled:opacity-50"
                           style={{
                             background:
@@ -244,7 +258,7 @@ const XpWelcomeScreen = ({
           borderImage: 'linear-gradient(90deg, #00309C 0%, #E68B2C 40%, #FFFFFF 70%, #00309C 100%) 1',
         }}
       >
-        <span className="font-semibold">Aufa_OS Professional (Neon Postgres Edition)</span>
+        <span className="font-semibold">{branding.siteName || 'Aufa_OS'} Professional (Neon Postgres CMS)</span>
         <span className="hidden sm:inline text-white/75">
           After you log on, you can explore case studies, Microsoft Word blog articles, and CV.
         </span>

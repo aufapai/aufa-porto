@@ -61,6 +61,18 @@ export const adminAuth = {
       return null;
     }
   },
+
+  async changePassword({ currentPassword, newPassword, newEmail }) {
+    const res = await apiFetch(API.changePassword, 'PATCH', {
+      currentPassword,
+      newPassword,
+      newEmail,
+    });
+    if (res.ok && res.data?.success) {
+      return { ok: true, email: res.data.email };
+    }
+    return { ok: false, error: res.data?.error || 'Gagal memperbarui akun admin' };
+  },
 };
 
 // ─── BLOG POSTS ─────────────────────────────────────
@@ -856,5 +868,23 @@ export const mediaStore = {
       ok: false,
       error: res.data?.error || 'Gagal mengunggah gambar. Pastikan Vercel Blob aktif atau paste URL gambar.',
     };
+  },
+};
+
+// ─── SITE SETTINGS (CONTROL PANEL CMS) ──────────────
+export const settingsStore = {
+  async get() {
+    const res = await apiFetch(API.settings);
+    if (res.ok && res.data) return res.data;
+    return null;
+  },
+  async save(config) {
+    const res = await apiFetch(API.settings, 'PUT', config);
+    if (res.ok && res.data?.success) return { ok: true, settings: res.data.settings };
+    return { ok: false, error: res.data?.error || 'Gagal menyimpan pengaturan ke Neon Postgres' };
+  },
+  async runSetup() {
+    const res = await apiFetch(API.setupDb, 'POST');
+    return res;
   },
 };

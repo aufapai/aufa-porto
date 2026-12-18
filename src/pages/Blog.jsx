@@ -41,6 +41,7 @@ const Blog = () => {
         <XpWindow
           title="Blog_Reader.exe - All Articles & Case Write-ups"
           subtitle="C:\Aufa\Blog"
+          windowKey="blog"
           menuItems={['File', 'View', 'Bookmarks', 'Help']}
           statusLeft={`${posts.length} article(s) available`}
           statusRight="Neon Postgres"

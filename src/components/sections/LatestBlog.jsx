@@ -21,6 +21,8 @@ const LatestBlog = () => {
         <XpWindow
           title="Blog_Reader.exe - Articles, Notes & Case Write-ups"
           subtitle="C:\Aufa\Blog"
+          windowKey="blog"
+          helpText="Klik artikel mana saja untuk membacanya di Microsoft Word XP Document Reader."
           menuItems={['File', 'View', 'Bookmarks', 'Help']}
           statusLeft={`${posts.length} article(s) published`}
           statusRight="RSS / Neon CMS"

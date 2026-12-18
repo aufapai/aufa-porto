@@ -55,6 +55,7 @@ const CategoryExplorerPage = ({
         <XpWindow
           title={windowTitle}
           subtitle={folderPath}
+          windowKey="portfolio"
           menuItems={['File', 'Edit', 'View', 'Favorites', 'Tools']}
           statusLeft={`${projects.length} item(s) | Page ${page} of ${totalPages}`}
           statusRight={badgeLabel}

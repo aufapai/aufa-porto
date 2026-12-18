@@ -18,6 +18,7 @@ const WordDocumentShell = ({
       <div className="max-w-5xl mx-auto">
         <XpWindow
           title={`${filename} - Microsoft Word`}
+          windowKey="wordDoc"
           menuItems={['File', 'Edit', 'View', 'Insert', 'Format', 'Tools', 'Table', 'Window', 'Help']}
           statusLeft={`Page 1   Sec 1   1/1   |   ${readTime}`}
           statusRight={`Author: ${author}`}

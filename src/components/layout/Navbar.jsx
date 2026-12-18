@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { aboutStore } from '../../utils/adminStore';
 import { useTheme } from '../../hooks/useTheme';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 
 const WORK_PROGRAMS = [
   { label: 'Business & Systems', path: '/business', desc: 'Workflow, SPMB & ERP' },
@@ -16,6 +17,9 @@ const Navbar = () => {
   const [contactTarget, setContactTarget] = useState('section');
   const [clock, setClock] = useState('');
   const { theme, toggleTheme } = useTheme();
+  const { settings } = useSiteSettings();
+  const branding = settings?.branding || {};
+  const panelIcons = settings?.panelIcons || {};
   const location = useLocation();
   const menuRef = useRef(null);
 
@@ -76,11 +80,11 @@ const Navbar = () => {
               className="flex items-center gap-2 text-white font-display font-bold text-sm sm:text-base tracking-tight drop-shadow-sm shrink-0"
             >
               <img
-                src="/images/aufa-batik-laptop.jpg"
-                alt="Aufa"
+                src={branding.avatarUrl || '/images/aufa-batik-laptop.jpg'}
+                alt={branding.ownerName || 'Aufa'}
                 className="w-7 h-7 rounded-md object-cover border border-white/80"
               />
-              <span>Aufa_OS</span>
+              <span>{branding.siteName || 'Aufa_OS'}</span>
             </Link>
 
             <div className="hidden md:flex items-center gap-1.5">
@@ -173,16 +177,16 @@ const Navbar = () => {
             {/* Start Menu Header with Aufa Photo */}
             <div className="xp-titlebar px-4 py-3 flex items-center gap-3">
               <img
-                src="/images/aufa-batik-laptop.jpg"
-                alt="Aufa Rafii Hadibrata"
+                src={branding.avatarUrl || '/images/aufa-batik-laptop.jpg'}
+                alt={branding.ownerName || 'Aufa Rafii Hadibrata'}
                 className="w-11 h-11 rounded-md object-cover border-2 border-white shadow"
               />
               <div className="min-w-0">
                 <div className="font-display font-bold text-sm text-white truncate">
-                  Aufa Rafii&apos; Hadibrata
+                  {branding.ownerName || "Aufa Rafii' Hadibrata"}
                 </div>
                 <div className="text-[11px] text-white/85 truncate">
-                  Business Growth &amp; Systems Studio
+                  {branding.ownerRole || 'Business Growth & Systems Studio'}
                 </div>
               </div>
             </div>
@@ -246,12 +250,17 @@ const Navbar = () => {
                   Contact Messenger
                 </a>
                 <Link
-                  to="/z8admin"
+                  to="/admin"
                   onClick={closeStart}
                   role="menuitem"
-                  className="block px-2.5 py-2 rounded text-xs font-mono text-muted hover:bg-accent hover:text-accent-ink"
+                  className="flex items-center gap-2 px-2.5 py-2 rounded text-xs font-mono text-ink hover:bg-accent hover:text-accent-ink"
                 >
-                  Control Panel (CMS)
+                  <img
+                    src={panelIcons.startMenu || '/icons/xp/Control Panel.png'}
+                    alt=""
+                    className="w-4 h-4 object-contain shrink-0"
+                  />
+                  <span>Control Panel (CMS)</span>
                 </Link>
               </div>
             </div>

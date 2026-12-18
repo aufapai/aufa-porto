@@ -35,6 +35,8 @@ const About = () => {
         <XpWindow
           title="About_Aufa.exe - Personal Profile & Track Record"
           subtitle="C:\Users\Aufa\Documents\Profile"
+          windowKey="about"
+          helpText="Profil, pengalaman kerja, pendidikan, dan keahlian ini tersinkronisasi dengan Neon Postgres CMS."
           menuItems={['Profile', 'Experience', 'Education', 'Skills']}
           statusLeft="Data disinkronkan dari Neon Postgres CMS"
           statusRight="IPB University | Bogor"

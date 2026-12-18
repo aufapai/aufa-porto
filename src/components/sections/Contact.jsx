@@ -43,6 +43,8 @@ const Contact = () => {
         <XpWindow
           title="Aufa Messenger - Send a Direct Message"
           subtitle="Online"
+          windowKey="contact"
+          helpText="Pesan yang kamu kirim akan langsung masuk ke Mail & Contact Inbox di Control Panel CMS."
           menuItems={['File', 'Contacts', 'Actions', 'Help']}
           statusLeft="Pesan tersimpan langsung ke Neon Postgres Inbox"
           statusRight="aufatea1@gmail.com"
