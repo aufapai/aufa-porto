@@ -3,6 +3,9 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import XpWelcomeScreen from './components/xp/XpWelcomeScreen';
+import BsodErrorScreen from './components/xp/BsodErrorScreen';
+import AppErrorBoundary from './components/xp/AppErrorBoundary';
+import CategoryExplorerPage from './components/xp/CategoryExplorerPage';
 import { SiteSettingsProvider, useSiteSettings } from './context/SiteSettingsContext';
 import Home from './pages/Home';
 import Blog from './pages/Blog';
@@ -64,11 +67,27 @@ const AppContent = () => {
           <Route path="/graphic-design" element={<GraphicDesign />} />
           <Route path="/digital-marketing" element={<DigitalMarketing />} />
           <Route path="/ui-ux" element={<UiUx />} />
+          {/* Dynamic Category Route for custom CMS categories */}
+          <Route
+            path="/category/:slug"
+            element={
+              <CategoryExplorerPage
+                categorySlug=""
+                windowTitle="Portfolio Explorer - Category Archive"
+                folderPath="C:\Aufa\Portfolio\Category"
+                badgeLabel="Portfolio Category"
+                heading="Portfolio Archive"
+                description="Selected projects and case studies filtered by category."
+              />
+            }
+          />
           {/* Hidden Easter Egg Route - Not indexed by Google */}
           <Route path="/x9k2m7p4q1s8" element={<X9k2m7p4q1s8 />} />
           {/* Admin Panel Routes (Windows XP Login -> Neon Postgres CMS) */}
           <Route path="/z8admin" element={<AdminPanel />} />
           <Route path="/admin" element={<AdminPanel />} />
+          {/* Classic Windows BSOD 404 Error Route */}
+          <Route path="*" element={<BsodErrorScreen code="404 : 016F : PAGE_NOT_FOUND" message="The page or portfolio module you requested does not exist on Aufa_OS." />} />
         </Routes>
       </div>
       {!isAdminRoute && <Footer />}
@@ -78,11 +97,13 @@ const AppContent = () => {
 
 function App() {
   return (
-    <SiteSettingsProvider>
-      <Router>
-        <AppContent />
-      </Router>
-    </SiteSettingsProvider>
+    <AppErrorBoundary>
+      <SiteSettingsProvider>
+        <Router>
+          <AppContent />
+        </Router>
+      </SiteSettingsProvider>
+    </AppErrorBoundary>
   );
 }
 

@@ -3,22 +3,20 @@ import { Link } from 'react-router-dom';
 import { animate, stagger } from 'animejs';
 import { portfolioStore } from '../../utils/adminStore';
 import { useAnimeScope } from '../../hooks/useAnimeScope';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import XpWindow from '../xp/XpWindow';
 
-const CATEGORIES = [
-  { id: 'all', label: 'All Files', path: 'All' },
-  { id: 'business', label: 'Business & Systems', path: 'Business' },
-  { id: 'graphic-design', label: 'Graphic Design', path: 'GraphicDesign' },
-  { id: 'digital-marketing', label: 'Digital Marketing', path: 'DigitalMarketing' },
-  { id: 'ui-ux', label: 'UI/UX', path: 'UI_UX' },
-  { id: 'streetwear', label: 'Streetwear', path: 'Streetwear' },
-];
-
 const Projects = () => {
+  const { settings } = useSiteSettings();
   const [projects, setProjects] = useState([]);
   const [activeCategory, setActiveCategory] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const categories = useMemo(() => {
+    const configured = (settings?.portfolioCategories || []).filter((c) => c.enabled !== false);
+    return [{ id: 'all', label: 'All Files', path: 'All' }, ...configured];
+  }, [settings?.portfolioCategories]);
 
   const loadProjects = async () => {
     setLoading(true);
@@ -27,7 +25,7 @@ const Projects = () => {
       const data = await portfolioStore.getAll();
       setProjects(Array.isArray(data) ? data : []);
     } catch {
-      setError('Gagal memuat daftar portofolio dari database.');
+      setError('Failed to load portfolio projects from the database.');
     } finally {
       setLoading(false);
     }
@@ -56,13 +54,18 @@ const Projects = () => {
     });
   }, [activeCategory, loading, filtered.length]);
 
-  const activePath = CATEGORIES.find((c) => c.id === activeCategory)?.path || 'All';
+  const activePath = categories.find((c) => c.id === activeCategory)?.path || activeCategory || 'All';
 
   const getProjectLink = (project) => `/portfolio/${project.slug || project.id}`;
 
   const getSummary = (project) => {
     const raw = project.summary || project.description || '';
-    return raw.replace(/[#*_`>-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 170);
+    return raw
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/[#*_`>-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 170);
   };
 
   return (
@@ -72,7 +75,7 @@ const Projects = () => {
           title="Portfolio Explorer - Selected Works & Case Studies"
           subtitle={`C:\\Aufa\\Portfolio\\${activePath}`}
           windowKey="portfolio"
-          helpText="Daftar proyek dan studi kasus ini diambil langsung dari Neon Postgres. Kamu dapat menambah, mengedit, atau menandai Featured dari Control Panel (/admin)."
+          helpText="Projects and case studies are fetched live from Neon Postgres. Categories and items can be edited in Control Panel (/admin)."
           menuItems={['File', 'Edit', 'View', 'Favorites', 'Tools']}
           statusLeft={`${filtered.length} object(s) | Live from Neon Postgres`}
           statusRight="My Computer"
@@ -89,9 +92,9 @@ const Projects = () => {
             <div
               className="flex flex-wrap gap-1.5"
               role="tablist"
-              aria-label="Filter kategori portofolio"
+              aria-label="Filter portfolio categories"
             >
-              {CATEGORIES.map((cat) => {
+              {categories.map((cat) => {
                 const selected = activeCategory === cat.id;
                 return (
                   <button
@@ -117,7 +120,7 @@ const Projects = () => {
             {/* Loading State (R-27) */}
             {loading && (
               <div className="py-12 font-mono text-sm text-muted">
-                Memuat proyek dari Neon Postgres...
+                Loading projects from Neon Postgres...
               </div>
             )}
 
@@ -130,7 +133,7 @@ const Projects = () => {
                   onClick={loadProjects}
                   className="aero-btn min-h-[40px] px-4 py-2 text-xs font-bold"
                 >
-                  Muat Ulang
+                  Retry
                 </button>
               </div>
             )}
@@ -139,17 +142,17 @@ const Projects = () => {
             {!loading && !error && filtered.length === 0 && (
               <div className="p-6 rounded border border-line bg-elevated space-y-3">
                 <p className="text-base font-bold text-ink">
-                  Belum ada proyek di folder kategori ini.
+                  No projects found in this category yet.
                 </p>
                 <p className="text-sm text-muted">
-                  Pilih folder lain atau tambahkan proyek baru dari Admin Panel (/z8admin).
+                  Choose another category or add a new project from the Control Panel (/admin).
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveCategory('all')}
                   className="aero-btn-secondary min-h-[40px] px-4 py-2 text-xs font-semibold"
                 >
-                  Tampilkan Semua Proyek
+                  Show All Projects
                 </button>
               </div>
             )}
@@ -198,7 +201,7 @@ const Projects = () => {
                       to={getProjectLink(flagship)}
                       className="aero-btn min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-bold"
                     >
-                      Buka Detail
+                      View Case Study
                     </Link>
                   </div>
                 </div>

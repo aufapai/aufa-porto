@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { adminAuth, blogStore, cvStore, aboutStore, trafficStore, messageStore, portfolioStore, mediaStore, settingsStore } from '../utils/adminStore';
 import XpWelcomeScreen from '../components/xp/XpWelcomeScreen';
 import { SettingsCategoryEditor } from '../components/admin/SettingsCategoryEditors';
+import TaskManagerTraffic from '../components/admin/TaskManagerTraffic';
+import RichHtmlEditor from '../components/admin/RichHtmlEditor';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 
 // ─── WINDOWS XP ADMIN LOGIN SCREEN ──────────────────
@@ -84,10 +86,12 @@ const DashboardTab = ({ blogs, stats, messages }) => {
 
 // ─── BLOG EDITOR TAB ────────────────────────────────
 const BlogsTab = ({ blogs, onRefresh }) => {
+  const { settings } = useSiteSettings();
+  const blogCats = (settings?.blogCategories || []).filter((c) => c.enabled !== false);
   const [editing, setEditing] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
-  const [form, setForm] = useState({ title: '', category: '', excerpt: '', content: '', cover_image: '', author: 'Aufa Rafii', read_time: '5 min read', published: 1 });
+  const [form, setForm] = useState({ title: '', category: blogCats[0]?.label || 'Business Strategy', excerpt: '', content: '', cover_image: '', author: 'Aufa Rafii', read_time: '5 min read', published: 1 });
 
   const handleBlogCoverUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -134,7 +138,29 @@ const BlogsTab = ({ blogs, onRefresh }) => {
         <div className="bg-white/[0.03] backdrop-blur-sm rounded-2xl border border-white/[0.06] p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Title</label><input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="Blog title..." /></div>
-            <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Category</label><input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all" placeholder="Business, Personal, etc." /></div>
+            <div>
+              <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Category</label>
+              <div className="flex gap-2">
+                <select
+                  value={blogCats.some((c) => c.label === form.category) ? form.category : 'custom'}
+                  onChange={(e) => setForm({ ...form, category: e.target.value === 'custom' ? '' : e.target.value })}
+                  className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all"
+                >
+                  {blogCats.map((c) => (
+                    <option key={c.id} value={c.label} className="bg-[#0a0a1a]">{c.label}</option>
+                  ))}
+                  <option value="custom" className="bg-[#0a0a1a]">+ Custom Category...</option>
+                </select>
+                {!blogCats.some((c) => c.label === form.category) && (
+                  <input
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="flex-1 px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all"
+                    placeholder="Custom category..."
+                  />
+                )}
+              </div>
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Author</label><input value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 transition-all" /></div>
@@ -154,7 +180,16 @@ const BlogsTab = ({ blogs, onRefresh }) => {
             {form.cover_image && <img src={form.cover_image} alt="preview" className="mt-3 h-32 w-full object-cover rounded-xl border border-white/[0.06]" />}
           </div>
           <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Excerpt</label><textarea value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} rows={2} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all resize-none" /></div>
-          <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Content (Markdown)</label><textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={15} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder-white/20 focus:outline-none focus:border-violet-500/50 transition-all resize-y font-mono text-sm leading-relaxed" /></div>
+          <div>
+            <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
+              Content (Compose / HTML Source / Live Preview)
+            </label>
+            <RichHtmlEditor
+              value={form.content}
+              onChange={(val) => setForm({ ...form, content: val })}
+              placeholder="Write your blog article here..."
+            />
+          </div>
           <div className="flex gap-3 pt-2">
             <button onClick={handleSave} className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-semibold hover:from-violet-500 hover:to-cyan-500 transition-all shadow-lg shadow-violet-500/25">💾 Save Post</button>
             <button onClick={() => setEditing(null)} className="px-6 py-3 rounded-xl bg-white/[0.06] text-white/60 hover:bg-white/[0.1] transition-all">Cancel</button>
@@ -195,13 +230,15 @@ const BlogsTab = ({ blogs, onRefresh }) => {
 
 // ─── PORTFOLIO EDITOR TAB ───────────────────────────
 const PortfolioTab = ({ projects, onRefresh }) => {
+  const { settings } = useSiteSettings();
   const [editing, setEditing] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [form, setForm] = useState({ title: '', category: 'business', image_url: '', description: '', external_link: '', tools: '', status_label: '', featured: false });
 
   const uniqueCategories = Array.from(new Set(projects.map(p => p.category))).filter(Boolean);
-  const baseCategories = [
+  const configuredCategories = (settings?.portfolioCategories || []).map((c) => ({ id: c.id, label: c.label }));
+  const baseCategories = configuredCategories.length > 0 ? configuredCategories : [
     { id: 'business', label: 'Business & Systems' },
     { id: 'graphic-design', label: 'Graphic Design' },
     { id: 'digital-marketing', label: 'Digital Marketing' },
@@ -315,7 +352,16 @@ const PortfolioTab = ({ projects, onRefresh }) => {
             </div>
           </div>
           <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">External Link (Optional)</label><input value={form.external_link} onChange={(e) => setForm({ ...form, external_link: e.target.value })} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50" placeholder="https://..." /></div>
-          <div><label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Description</label><textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={4} className="w-full px-4 py-3 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white focus:outline-none focus:border-violet-500/50 resize-none" /></div>
+          <div>
+            <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">
+              Case Study / Project Details (Compose / HTML Source / Live Preview)
+            </label>
+            <RichHtmlEditor
+              value={form.description}
+              onChange={(val) => setForm({ ...form, description: val })}
+              placeholder="Write your project case study here..."
+            />
+          </div>
           <div className="flex gap-3 pt-2">
             <button onClick={handleSave} className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white font-semibold hover:from-violet-500 hover:to-cyan-500 transition-all shadow-lg shadow-violet-500/25">💾 Save Project</button>
           </div>
@@ -1104,13 +1150,15 @@ const TrafficTab = ({ stats }) => {
 
 const CP_CATEGORIES = [
   { id: 'appearance', label: 'Appearance and Themes', desc: 'Site name, hero text, theme mode, logo & portraits', icon: '/icons/xp/Appearance.png', type: 'settings' },
+  { id: 'widgets', label: 'Desktop & Hero Widgets', desc: 'Edit 4 shortcuts, System dialog & Now Playing card', icon: '/icons/xp/Desktop.png', type: 'settings' },
+  { id: 'categories', label: 'Categories Manager', desc: 'Add, rename, reorder & toggle Portfolio & Blog categories', icon: '/icons/xp/Folder View.png', type: 'settings' },
   { id: 'icons', label: 'Panel & Window Icons', desc: 'Swap Windows XP icons for every panel & window', icon: '/icons/xp/Folder Options.png', type: 'settings' },
   { id: 'portfolio', label: 'Portfolio Projects', desc: 'Add, edit, feature & upload project images', icon: '/icons/xp/Briefcase.png', type: 'legacy' },
-  { id: 'blogs', label: 'Blog & Word Documents', desc: 'Write & publish Markdown articles for MS Word reader', icon: '/icons/xp/My Documents.png', type: 'legacy' },
+  { id: 'blogs', label: 'Blog & Word Documents', desc: 'Rich HTML / Source / Live Preview editor for articles', icon: '/icons/xp/My Documents.png', type: 'legacy' },
   { id: 'about', label: 'User Accounts & Profile', desc: 'Edit bio, work experience, education & skills', icon: '/icons/xp/User Accounts.png', type: 'legacy' },
   { id: 'cv', label: 'CV Markdown Document', desc: 'Edit downloadable/printable CV markdown', icon: '/icons/xp/Notepad.png', type: 'legacy' },
   { id: 'messages', label: 'Mail & Contact Inbox', desc: 'Read & manage incoming contact messages', icon: '/icons/xp/OE Create Mail.png', type: 'legacy' },
-  { id: 'traffic', label: 'Performance and Traffic', desc: 'View page views, referrers & device stats', icon: '/icons/xp/Performance.png', type: 'legacy' },
+  { id: 'traffic', label: 'Performance and Traffic', desc: 'Windows Task Manager: IP log, devices & graphs', icon: '/icons/xp/Performance.png', type: 'taskmanager' },
   { id: 'welcome', label: 'Sounds & Welcome Screen', desc: 'Toggle XP Welcome Gate & startup sound', icon: '/icons/xp/Audio Devices.png', type: 'settings' },
   { id: 'seo', label: 'SEO, GEO & Network', desc: 'Canonical URL, meta tags, social & llms.txt', icon: '/icons/xp/Network and Internet.png', type: 'settings' },
   { id: 'security', label: 'Security Center', desc: 'Change admin email/password & verify Neon DB', icon: '/icons/xp/Security Center.png', type: 'settings' },
@@ -1474,6 +1522,8 @@ const AdminPanel = () => {
                   <div className="p-5 sm:p-6 rounded-md bg-surface text-ink border border-line shadow-lg">
                     <SettingsCategoryEditor section={activeTab} />
                   </div>
+                ) : activeMeta?.type === 'taskmanager' ? (
+                  <TaskManagerTraffic stats={stats} onRefresh={refreshData} />
                 ) : (
                   <div className="p-5 sm:p-6 rounded-md bg-[#0F1B33] text-white border border-[#2B456B] shadow-lg">
                     {activeTab === 'dashboard' && <DashboardTab blogs={blogs} stats={stats} messages={messages} />}
@@ -1482,7 +1532,6 @@ const AdminPanel = () => {
                     {activeTab === 'cv' && <CvTab />}
                     {activeTab === 'about' && <AboutTab />}
                     {activeTab === 'messages' && <MessagesTab messages={messages} onRefresh={refreshData} />}
-                    {activeTab === 'traffic' && <TrafficTab stats={stats} />}
                   </div>
                 )}
               </div>

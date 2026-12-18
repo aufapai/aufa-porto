@@ -8,7 +8,7 @@ const GraphicDesign = () => (
     folderPath="C:\Aufa\Portfolio\GraphicDesign"
     badgeLabel="Visual Identity"
     heading="Graphic Design & Branding"
-    description="Identitas visual, kemasan, buku menu, dan aset komunikasi merek yang siap produksi."
+    description="Visual identities, packaging, menu books, and production-ready brand communication assets."
   />
 );
 

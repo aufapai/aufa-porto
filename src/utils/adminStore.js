@@ -578,9 +578,10 @@ export const trafficStore = {
       screen_size: `${window.innerWidth}x${window.innerHeight}`,
     };
 
-    // Use sendBeacon for non-blocking (best for page unloads)
+    // Use sendBeacon with application/json Blob so Vercel serverless parses req.body reliably
     if (navigator.sendBeacon) {
-      navigator.sendBeacon(API.trackVisit, JSON.stringify(data));
+      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      navigator.sendBeacon(API.trackVisit, blob);
     } else {
       fetch(API.trackVisit, {
         method: 'POST',
@@ -599,14 +600,15 @@ export const trafficStore = {
         todayViews: res.data.todayViews || 0,
         weekViews: res.data.weekViews || 0,
         monthViews: res.data.monthViews || 0,
+        uniqueIps: res.data.uniqueIps || 0,
         pageViews: (res.data.pageViews || []).map(p => ({ page: p.page, views: parseInt(p.views) })),
         dailyViews: (res.data.dailyViews || []).map(d => ({ date: d.date, views: parseInt(d.views) })),
         referrers: (res.data.referrers || []).map(r => ({ source: r.source, views: parseInt(r.views) })),
         devices: res.data.devices || { desktop: 0, mobile: 0, tablet: 0 },
-        recentVisits: [],
+        recentVisits: Array.isArray(res.data.recentVisits) ? res.data.recentVisits : [],
       };
     }
-    return { totalViews: 0, todayViews: 0, weekViews: 0, monthViews: 0, pageViews: [], dailyViews: [], referrers: [], devices: { desktop: 0, mobile: 0, tablet: 0 }, recentVisits: [] };
+    return { totalViews: 0, todayViews: 0, weekViews: 0, monthViews: 0, uniqueIps: 0, pageViews: [], dailyViews: [], referrers: [], devices: { desktop: 0, mobile: 0, tablet: 0 }, recentVisits: [] };
   },
 
   async getRecent() {

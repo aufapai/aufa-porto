@@ -128,12 +128,12 @@ const WordDocumentShell = ({
 
               {/* Document Footer */}
               <footer className="pt-8 mt-8 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
-                <span>Disimpan di C:\Aufa\Blog\{filename}</span>
+                <span>Saved at C:\Aufa\Blog\{filename}</span>
                 <Link
                   to="/blog"
                   className="aero-btn-secondary min-h-[38px] inline-flex items-center justify-center px-4 py-1.5 text-xs font-bold"
                 >
-                  Kembali ke Daftar Artikel
+                  Back to All Articles
                 </Link>
               </footer>
             </div>

@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { messageStore } from '../../utils/adminStore';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 import XpWindow from '../xp/XpWindow';
 
 const Contact = () => {
+  const { settings } = useSiteSettings();
+  const branding = settings?.branding || {};
+  const seoGeo = settings?.seoGeo || {};
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -11,7 +15,7 @@ const Contact = () => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       setStatus('error');
-      setErrorMsg('Harap isi nama, email, dan pesan sebelum mengirim.');
+      setErrorMsg('Please fill in your name, email, and message before sending.');
       return;
     }
 
@@ -25,11 +29,11 @@ const Contact = () => {
         setFormData({ name: '', email: '', message: '' });
       } else {
         setStatus('error');
-        setErrorMsg(res.error || 'Gagal mengirim pesan. Silakan coba lagi atau kirim via email langsung.');
+        setErrorMsg(res.error || 'Failed to send message. Please try again or reach out via email.');
       }
     } catch {
       setStatus('error');
-      setErrorMsg('Terjadi kesalahan koneksi ke server.');
+      setErrorMsg('Network connection error.');
     }
   };
 
@@ -41,73 +45,79 @@ const Contact = () => {
     <section id="contact" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <XpWindow
-          title="Aufa Messenger - Send a Direct Message"
+          title={`${branding.siteName || 'Aufa'} Messenger - Send a Direct Message`}
           subtitle="Online"
           windowKey="contact"
-          helpText="Pesan yang kamu kirim akan langsung masuk ke Mail & Contact Inbox di Control Panel CMS."
+          helpText="Messages submitted here are saved directly into your Neon Postgres Inbox in Control Panel (/admin)."
           menuItems={['File', 'Contacts', 'Actions', 'Help']}
-          statusLeft="Pesan tersimpan langsung ke Neon Postgres Inbox"
-          statusRight="aufatea1@gmail.com"
+          statusLeft="Messages saved to Neon Postgres Inbox"
+          statusRight={seoGeo.email || 'aufatea1@gmail.com'}
         >
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Contact Card */}
             <div className="lg:col-span-5 p-6 sm:p-8 bg-elevated border-b lg:border-b-0 lg:border-r border-line space-y-5">
               <div className="flex items-center gap-4">
                 <img
-                  src="/images/aufa-batik-laptop.jpg"
-                  alt="Aufa Rafii Hadibrata"
+                  src={branding.avatarUrl || '/images/aufa-batik-laptop.jpg'}
+                  alt={branding.ownerName || 'Aufa Rafii Hadibrata'}
                   className="w-16 h-16 rounded-md object-cover object-top border-2 border-accent"
                 />
                 <div>
                   <h2 className="font-display font-extrabold text-xl text-ink">
-                    Aufa Rafii&apos; Hadibrata
+                    {branding.ownerName || 'Aufa Rafii Hadibrata'}
                   </h2>
                   <p className="text-xs font-mono text-accent font-semibold">
-                    Bogor / Jakarta, Indonesia
+                    {branding.locationLabel || 'Bogor / Jakarta, Indonesia'}
                   </p>
                 </div>
               </div>
 
               <p className="text-sm text-muted leading-relaxed">
-                Terbuka untuk diskusi seputar business development, optimasi alur kerja bisnis,
-                kampanye digital marketing, dan identitas brand.
+                Open to discussions around B2B business development, CRM and workflow systems,
+                digital marketing campaigns, HR advisory, and brand identity design.
               </p>
 
               <div className="space-y-2 text-sm pt-2 border-t border-line">
                 <div>
                   <span className="font-mono text-xs text-muted block">EMAIL</span>
                   <a
-                    href="mailto:aufatea1@gmail.com"
+                    href={`mailto:${seoGeo.email || 'aufatea1@gmail.com'}`}
                     className="font-semibold text-accent hover:underline"
                   >
-                    aufatea1@gmail.com
+                    {seoGeo.email || 'aufatea1@gmail.com'}
                   </a>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">
-                  <a
-                    href="https://www.linkedin.com/in/aufa-hadibrata/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="aero-btn-secondary min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
-                  >
-                    LinkedIn
-                  </a>
-                  <a
-                    href="https://www.instagram.com/aufapai/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="aero-btn-secondary min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
-                  >
-                    Instagram
-                  </a>
-                  <a
-                    href="https://linktr.ee/aufarh"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="aero-btn-secondary min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
-                  >
-                    Linktree
-                  </a>
+                  {seoGeo.linkedinUrl && (
+                    <a
+                      href={seoGeo.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="aero-btn-secondary min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
+                    >
+                      LinkedIn
+                    </a>
+                  )}
+                  {seoGeo.instagramUrl && (
+                    <a
+                      href={seoGeo.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="aero-btn-secondary min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
+                    >
+                      Instagram
+                    </a>
+                  )}
+                  {seoGeo.linktreeUrl && (
+                    <a
+                      href={seoGeo.linktreeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="aero-btn-secondary min-h-[40px] inline-flex items-center px-3.5 py-1.5 text-xs font-semibold"
+                    >
+                      Linktree
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -118,17 +128,17 @@ const Contact = () => {
                 <div className="py-8 space-y-4">
                   <div className="font-mono text-xs font-bold text-accent">MESSAGE DELIVERED</div>
                   <h3 className="font-display font-bold text-2xl text-ink">
-                    Pesan kamu sudah terkirim.
+                    Your message has been received.
                   </h3>
                   <p className="text-sm text-muted">
-                    Terima kasih sudah menghubungi. Saya akan membalas lewat email yang kamu cantumkan.
+                    Thank you for reaching out. I will reply via the email address you provided.
                   </p>
                   <button
                     type="button"
                     onClick={() => setStatus('idle')}
                     className="aero-btn-secondary min-h-[40px] px-4 py-2 text-xs font-bold"
                   >
-                    Kirim Pesan Lain
+                    Send Another Message
                   </button>
                 </div>
               ) : (
@@ -145,7 +155,7 @@ const Contact = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="name" className="block font-mono text-xs text-muted mb-1.5">
-                        NAMA
+                        NAME
                       </label>
                       <input
                         type="text"
@@ -153,7 +163,7 @@ const Contact = () => {
                         value={formData.name}
                         onChange={handleChange}
                         disabled={status === 'submitting'}
-                        placeholder="Nama kamu"
+                        placeholder="Your name"
                         className="w-full min-h-[42px] rounded bg-elevated border border-line px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent"
                       />
                     </div>
@@ -167,7 +177,7 @@ const Contact = () => {
                         value={formData.email}
                         onChange={handleChange}
                         disabled={status === 'submitting'}
-                        placeholder="email@domain.com"
+                        placeholder="you@domain.com"
                         className="w-full min-h-[42px] rounded bg-elevated border border-line px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent"
                       />
                     </div>
@@ -175,7 +185,7 @@ const Contact = () => {
 
                   <div>
                     <label htmlFor="message" className="block font-mono text-xs text-muted mb-1.5">
-                      PESAN
+                      MESSAGE
                     </label>
                     <textarea
                       id="message"
@@ -183,7 +193,7 @@ const Contact = () => {
                       value={formData.message}
                       onChange={handleChange}
                       disabled={status === 'submitting'}
-                      placeholder="Ceritakan kebutuhan proyek, sistem operasional, atau kolaborasi..."
+                      placeholder="Tell me about your project, operations workflow, or collaboration..."
                       className="w-full rounded bg-elevated border border-line px-3.5 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent resize-y"
                     />
                   </div>
@@ -193,7 +203,7 @@ const Contact = () => {
                     disabled={status === 'submitting'}
                     className="aero-btn min-h-[44px] px-6 py-2.5 text-sm font-bold disabled:opacity-60"
                   >
-                    {status === 'submitting' ? 'Mengirim...' : 'Kirim Pesan'}
+                    {status === 'submitting' ? 'Sending...' : 'Send Message'}
                   </button>
                 </form>
               )}

@@ -22,7 +22,7 @@ const LatestBlog = () => {
           title="Blog_Reader.exe - Articles, Notes & Case Write-ups"
           subtitle="C:\Aufa\Blog"
           windowKey="blog"
-          helpText="Klik artikel mana saja untuk membacanya di Microsoft Word XP Document Reader."
+          helpText="Click any article to read it inside the Microsoft Word XP Document Reader."
           menuItems={['File', 'View', 'Bookmarks', 'Help']}
           statusLeft={`${posts.length} article(s) published`}
           statusRight="RSS / Neon CMS"
@@ -34,24 +34,24 @@ const LatestBlog = () => {
                 RECENT WRITINGS &amp; PLAYBOOKS
               </div>
               <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-ink">
-                Blog &amp; Catatan Lapangan
+                Blog &amp; Field Notes
               </h2>
             </div>
             <Link
               to="/blog"
               className="aero-btn-secondary min-h-[40px] inline-flex items-center px-4 py-2 text-xs font-bold"
             >
-              Lihat Semua Artikel
+              View All Articles
             </Link>
           </div>
 
           {loading && (
-            <div className="py-10 font-mono text-sm text-muted">Memuat artikel terbaru...</div>
+            <div className="py-10 font-mono text-sm text-muted">Loading latest articles...</div>
           )}
 
           {!loading && posts.length === 0 && (
             <div className="py-10 text-sm text-muted">
-              Belum ada artikel yang dipublikasikan. Tambahkan artikel lewat Admin Panel (/z8admin).
+              No published articles yet. Add your first post from the Control Panel (/admin).
             </div>
           )}
 
@@ -90,7 +90,7 @@ const LatestBlog = () => {
 
                       <div className="pt-3 border-t border-line flex items-center justify-between font-mono text-xs text-muted">
                         <span>{post.readTime || post.read_time || '5 min read'}</span>
-                        <span className="text-accent font-semibold">Baca Selengkapnya</span>
+                        <span className="text-accent font-semibold">Read Article</span>
                       </div>
                     </div>
                   </Link>
