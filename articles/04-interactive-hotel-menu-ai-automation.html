@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Studi kasus Buku Menu & Katalog Pintar untuk salah satu hotel bintang 5 di Jakarta: mengelola ratusan variasi menu dari Google Flow hingga 717 hidangan terstruktur dengan AI automation." />
+  <title>Buku Menu &amp; Katalog Pintar: Menjinakkan Ratusan Variasi Menu Hotel Bintang 5 — @aufapai</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0e1420;
+      --surface-2: #141c2c;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --red: #f87171;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(248, 113, 113, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.75;
+      padding: 36px 18px 80px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
+    }
+
+    .author-chip {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .author-chip strong { color: var(--text); }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      margin-bottom: 36px;
+    }
+
+    .hero-media {
+      background: #05070c;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-media img, .media-stage img, .media-stage video {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-body { padding: 32px 34px; }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #fbbf24, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      color: #cbd5e1;
+      font-size: 17px;
+      margin-bottom: 22px;
+    }
+
+    .tech-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tech-pill {
+      padding: 6px 13px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      color: #070a10;
+      background: #fbbf24;
+    }
+
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px;
+      margin-bottom: 28px;
+    }
+
+    .article-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 28px 0 12px;
+      color: #f8fafc;
+    }
+    .article-card h2:first-child { margin-top: 0; }
+
+    .article-card p {
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .article-card ul {
+      margin: 12px 0 18px 22px;
+      color: #cbd5e1;
+    }
+    .article-card li { margin-bottom: 8px; }
+
+    .media-stage {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 24px 0;
+    }
+
+    .media-caption {
+      padding: 12px 18px;
+      background: rgba(14, 20, 32, 0.92);
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .portfolio-footer {
+      margin-top: 36px;
+      padding: 26px 32px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-credit h4 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .footer-credit p { font-size: 13.5px; color: var(--muted); }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .footer-link {
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="meta-bar">
+      <div class="badge"><span class="badge-dot"></span> PRACTICAL AI &amp; AUTOMATION • BUKU MENU PINTAR</div>
+      <div class="author-chip"><strong>@aufapai</strong> • Aufa R Hadibrata</div>
+    </div>
+
+    <header class="hero">
+      <div class="hero-media">
+        <img src="/media/articles/hotel-menu-ai/hotel-menu-katalog.webp" alt="Buku Menu &amp; Katalog Pintar — Google AI Studio" />
+      </div>
+      <div class="hero-body">
+        <h1><span class="gradient-text">Buku Menu &amp; Katalog Pintar</span>: Menjinakkan Ratusan Variasi Menu Hotel Bintang 5 dengan AI Automation</h1>
+        <p class="lead">
+          Menghasilkan ratusan contoh menu dengan Google Flow itu cepat. Tantangan sebenarnya adalah merekap, mengklasifikasikan, dan menyajikannya menjadi buku menu interaktif yang siap dipakai untuk presentasi maupun dokumen kepatuhan halal.
+        </p>
+        <div class="tech-pills">
+          <span class="tech-pill">Google AI Studio</span>
+          <span class="tech-pill">Google Flow (500+ Variations)</span>
+          <span class="tech-pill">717 Structured Dishes</span>
+          <span class="tech-pill">Halal &amp; Production Matrix</span>
+        </div>
+        <a class="btn-link" href="https://ai.studio/apps/4ce53793-4876-45db-8517-c01f2a4f1d55" target="_blank" rel="noopener">
+          Buka Buku Menu di AI Studio ↗
+        </a>
+      </div>
+    </header>
+
+    <article class="article-card">
+      <h2>Masalahnya: Terlalu Banyak Pilihan Tanpa Struktur</h2>
+      <p>
+        Proyek ini berangkat dari kebutuhan salah satu hotel bintang 5 di Jakarta untuk menampilkan berbagai contoh buku menu interaktif—mulai dari paket pernikahan hingga rotasi buffet. Dengan bantuan Google Flow, eksplorasi awal menghasilkan sekitar 500 variasi menu dengan tampilan yang berbeda-beda.
+      </p>
+      <p>
+        Di titik itu, masalah barunya langsung muncul. Punya ratusan desain dan daftar hidangan tanpa sistem rekap yang rapi sama saja dengan menumpuk file di folder acak: tim kesulitan membandingkan, mencocokkan kategori, dan menyiapkan dokumen pendukung untuk operasional dapur maupun sertifikasi halal.
+      </p>
+
+      <h2>Fitur Utama di "Buku Menu &amp; Katalog Pintar"</h2>
+      <p>
+        Melalui aplikasi interaktif yang dibangun di <a href="https://ai.studio/apps/4ce53793-4876-45db-8517-c01f2a4f1d55" target="_blank" rel="noopener" style="color:#fbbf24;">Google AI Studio</a>, seluruh ratusan variasi tersebut direkap dan dirapikan dengan bantuan AI automation (Gemini) menjadi <strong>717 hidangan terstruktur</strong> yang terbagi ke dalam 8 kategori utama:
+      </p>
+      <ul>
+        <li><strong>8 Kategori Buku Menu:</strong> Menu Wedding Banquet (171), Food Stall Wedding (71), Menu Coffee Break (112), Lunch Buffet Rotation (96), Dinner Buffet Rotation (96), Indonesian Set Menu (50), Western Set Menu (72), dan Chinese Set Menu (49).</li>
+        <li><strong>4 Modul Kerja Terintegrasi:</strong> <em>Katalog &amp; Desain Buku Menu</em>, <em>Lampiran 5: Daftar Bahan Halal (MUI)</em>, <em>Formulir 12: Deskripsi Produksi</em>, serta <em>Matriks Bahan &amp; Produk (Sheet 1–25)</em>.</li>
+        <li><strong>Otomatisasi AI &amp; Ekspor:</strong> Dilengkapi fitur pencarian per kategori, tambah menu baru, klasifikasi otomatis berbasis Gemini, simpan ke cloud, dan ekspor langsung ke format PDF maupun Excel.</li>
+      </ul>
+
+      <div class="media-stage">
+        <video controls preload="metadata" poster="/media/articles/hotel-menu-ai/hotel-menu-katalog.webp">
+          <source src="/media/articles/hotel-menu-ai/hotel-menu-recording.mp4" type="video/mp4" />
+          Browser Anda tidak mendukung tag video.
+        </video>
+        <div class="media-caption">
+          <span>Screen Recording — Eksplorasi Buku Menu &amp; Katalog Pintar di Google AI Studio</span>
+          <span>Live Capture</span>
+        </div>
+      </div>
+
+      <h2>Trade-off: AI Membantu Skala, Struktur Menentukan Nilai Pakai</h2>
+      <p>
+        Pengalaman ini menegaskan satu hal yang sering luput dari pembahasan soal AI: teknologi generatif sangat kuat untuk memperluas jumlah opsi dalam waktu singkat, tetapi nilai bisnisnya tetap bergantung pada sistem kurasi dan struktur data di belakangnya.
+      </p>
+      <p>
+        Ketika ratusan menu tersebut dihubungkan dengan matriks bahan, deskripsi produksi, dan daftar bahan halal, katalognya tidak lagi berhenti sebagai bahan presentasi visual—melainkan menjadi aset kerja yang langsung nyambung ke kebutuhan operasional hotel.
+      </p>
+    </article>
+
+    <footer class="portfolio-footer">
+      <div class="footer-credit">
+        <h4>@aufapai • Aufa R Hadibrata</h4>
+        <p>Practical AI, Automation &amp; Interactive Catalog Showcase</p>
+      </div>
+      <div class="footer-links">
+        <a class="footer-link" href="https://ai.studio/apps/4ce53793-4876-45db-8517-c01f2a4f1d55" target="_blank" rel="noopener">AI Studio App ↗</a>
+        <a class="footer-link" href="https://instagram.com/aufapai" target="_blank" rel="noopener">Instagram @aufapai</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

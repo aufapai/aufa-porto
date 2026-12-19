@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pembaruan Phelas v3 Unified untuk SMP PGRI 12 Kota Bogor: menyatukan portal SPMB 2026/2027, triangulasi 473 data murid, surat resmi 7 jenis, dan database Neon PostgreSQL." />
+  <title>Phelas v3 Unified: Portal SPMB &amp; Sistem Tata Usaha Terpadu SMP PGRI 12 — @aufapai</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0e1420;
+      --surface-2: #141c2c;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(34, 197, 94, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.75;
+      padding: 36px 18px 80px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .author-chip {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .author-chip strong { color: var(--text); }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      margin-bottom: 36px;
+    }
+
+    .hero-media {
+      background: #05070c;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-media img, .media-stage img, .media-stage video {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-body { padding: 32px 34px; }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      color: #cbd5e1;
+      font-size: 17px;
+      margin-bottom: 22px;
+    }
+
+    .tech-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tech-pill {
+      padding: 6px 13px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      color: #070a10;
+      background: #22c55e;
+    }
+    .btn-link.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px;
+      margin-bottom: 28px;
+    }
+
+    .article-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 28px 0 12px;
+      color: #f8fafc;
+    }
+    .article-card h2:first-child { margin-top: 0; }
+
+    .article-card p {
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .article-card ul {
+      margin: 12px 0 18px 22px;
+      color: #cbd5e1;
+    }
+    .article-card li { margin-bottom: 8px; }
+
+    .media-stage {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 24px 0 14px;
+    }
+
+    .media-caption {
+      padding: 12px 18px;
+      background: rgba(14, 20, 32, 0.92);
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .theme-btn {
+      cursor: pointer;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .theme-btn.active {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+
+    .portfolio-footer {
+      margin-top: 36px;
+      padding: 26px 32px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-credit h4 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .footer-credit p { font-size: 13.5px; color: var(--muted); }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .footer-link {
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="meta-bar">
+      <div class="badge"><span class="badge-dot"></span> EDUTECH &amp; TU SYSTEM • PHELAS V3 UNIFIED</div>
+      <div class="author-chip"><strong>@aufapai</strong> • Aufa R Hadibrata</div>
+    </div>
+
+    <header class="hero">
+      <div class="hero-media">
+        <img src="/media/articles/phelas/phelas-public.webp" alt="SMP PGRI 12 Kota Bogor — Portal Resmi &amp; SPMB T.A. 2026/2027" />
+      </div>
+      <div class="hero-body">
+        <h1><span class="gradient-text">Phelas v3 Unified</span>: Menyatukan Portal SPMB Publik dan Sistem Tata Usaha SMP PGRI 12 Kota Bogor</h1>
+        <p class="lead">
+          Pembaruan v3 Unified menggabungkan website informasi sekolah, formulir SPMB 2026/2027, dan portal administrasi Tata Usaha (<code>admin.html</code>) ke dalam satu sistem yang terhubung ke Neon PostgreSQL.
+        </p>
+        <div class="tech-pills">
+          <span class="tech-pill">SMP PGRI 12 Kota Bogor</span>
+          <span class="tech-pill">SPMB 2026/2027</span>
+          <span class="tech-pill">3-Data Triangulation (473 Murid)</span>
+          <span class="tech-pill">Neon PostgreSQL</span>
+        </div>
+        <div class="btn-row">
+          <a class="btn-link" href="https://phelas-git-v3-unified-phelas-aufa-rafii-hadibratas-projects.vercel.app/" target="_blank" rel="noopener">
+            Buka Portal Publik ↗
+          </a>
+          <a class="btn-link secondary" href="https://phelas-git-v3-unified-phelas-aufa-rafii-hadibratas-projects.vercel.app/admin.html" target="_blank" rel="noopener">
+            Portal TU (admin.html) ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <article class="article-card">
+      <h2>Kenapa Harus "v3 Unified"?</h2>
+      <p>
+        Di lingkungan sekolah, data penerimaan murid baru (SPMB), data induk Dapodik, absensi guru, dan arsip persuratan sering kali hidup di file yang berbeda-beda. Pembaruan ke <strong>Phelas v3 Unified</strong> untuk SMP PGRI 12 Kota Bogor dibuat untuk menyatukan halaman publik dan operasional Tata Usaha agar tidak lagi bekerja di dua dunia yang terpisah.
+      </p>
+
+      <h2>Sisi Publik: Transparansi Kuota &amp; Skema Cicilan</h2>
+      <p>
+        Pada halaman depan, calon orang tua murid langsung mendapatkan informasi yang paling krusial tanpa harus bertanya berulang kali ke panitia:
+      </p>
+      <ul>
+        <li><strong>Status &amp; Kuota Real-Time:</strong> Menampilkan status gelombang aktif beserta progres kuota (misalnya 148 dari 160 kursi untuk target 5 rombel).</li>
+        <li><strong>Rincian Biaya &amp; Cicilan 3 Tahap:</strong> Transparansi total biaya resmi (Rp 1.500.000,-) lengkap dengan rincian komponen dan jadwal 3 angsuran (masing-masing Rp 500.000,-), serta informasi beasiswa bebas SPP bagi Juara Umum.</li>
+        <li><strong>Formulir SPMB Terintegrasi WhatsApp:</strong> Pengisian data siswa, asal SD/MI, jalur pendaftaran, dan NISN yang langsung terhubung ke konfirmasi WhatsApp panitia.</li>
+      </ul>
+
+      <h2>Sisi Tata Usaha (admin.html): Akses Role-Based &amp; Triangulasi Data</h2>
+      <p>
+        Masuk melalui <code>admin.html</code> menggunakan autentikasi berbasis peran dan PIN (mulai dari Lead Developer, Staf Tata Usaha Utama, Operator, hingga Kepala Sekolah), petugas TU mengelola empat modul utama yang tersinkronisasi dengan Neon PostgreSQL:
+      </p>
+      <ul>
+        <li><strong>Dashboard &amp; Triangulasi 3 Data:</strong> Memadankan 473 data induk murid dengan Dapodik, Edupro Asuransi KPM, dan absensi guru mapel (mencapai kecocokan 97,04% atau 459 murid), termasuk mendeteksi 111 margin error dan 65 variasi ejaan lewat <em>fuzzy matching</em>.</li>
+        <li><strong>Manajemen Murid:</strong> Tabel master per kelas dan nomor absen (12 rombel 7A–9D) dengan filter cepat, pencarian, dan ekspor Excel (<code>.xlsx</code>).</li>
+        <li><strong>Surat Keputusan &amp; Kelulusan SPMB:</strong> Mengelola status calon murid (Diterima, Daftar Ulang, Menunggu Verifikasi), penomoran SK otomatis, cetak PDF, dan kirim pengumuman via WhatsApp.</li>
+        <li><strong>Persuratan Resmi (7 Jenis):</strong> Generator surat ukuran A4 (Surat Tugas, Surat Keterangan, Undangan, Pemberitahuan, SK, Permohonan, dan Edaran) lengkap dengan kop resmi, QR validasi/tanda tangan digital, unduh DOCX, dan arsip Buku Ekspedisi.</li>
+      </ul>
+
+      <div class="media-stage">
+        <img id="phelas-preview" src="/media/articles/phelas/phelas-admin-dashboard.webp" alt="Phelas v3 Unified — Dashboard Utama TU" />
+        <div class="media-caption">
+          <span id="phelas-caption">Portal TU (admin.html) — Dashboard Utama &amp; Triangulasi 473 Data Murid</span>
+          <span>Live Web Capture • WebP</span>
+        </div>
+      </div>
+
+      <div class="theme-tabs">
+        <button class="theme-btn active" onclick="switchGallery('phelas', '/media/articles/phelas/phelas-admin-dashboard.webp', 'Portal TU (admin.html) — Dashboard Utama & Triangulasi 473 Data Murid', this)">
+          Dashboard TU
+        </button>
+        <button class="theme-btn" onclick="switchGallery('phelas', '/media/articles/phelas/phelas-admin-login.webp', 'Autentikasi Petugas TU — Login Berbasis Role & PIN', this)">
+          Login Petugas
+        </button>
+        <button class="theme-btn" onclick="switchGallery('phelas', '/media/articles/phelas/phelas-admin-murid.webp', 'Manajemen Murid — Filter Triangulasi, Fuzzy Matching & Export Excel', this)">
+          Manajemen Murid
+        </button>
+        <button class="theme-btn" onclick="switchGallery('phelas', '/media/articles/phelas/phelas-admin-spmb.webp', 'Surat Keputusan & Kelulusan SPMB — Status, Penomoran SK & WhatsApp', this)">
+          Kelulusan SPMB
+        </button>
+        <button class="theme-btn" onclick="switchGallery('phelas', '/media/articles/phelas/phelas-admin-surat.webp', 'Persuratan Resmi (7 Jenis) — Generator A4, QR Validasi & Export DOCX', this)">
+          Persuratan Resmi
+        </button>
+      </div>
+
+      <h2>Rekaman Layar Portal Publik &amp; Admin TU</h2>
+      <div class="media-stage">
+        <video controls preload="metadata" poster="/media/articles/phelas/phelas-public.webp">
+          <source src="/media/articles/phelas/phelas-recording.mp4" type="video/mp4" />
+          Browser Anda tidak mendukung tag video.
+        </video>
+        <div class="media-caption">
+          <span>Screen Recording — Portal Publik SMP PGRI 12 &amp; Modul Tata Usaha (admin.html)</span>
+          <span>Live Capture</span>
+        </div>
+      </div>
+
+      <h2>Refleksi: Merapikan Sistem Lebih Berharga daripada Sekadar Tampilan Baru</h2>
+      <p>
+        Di versi v3 Unified ini, nilai terbesarnya bukan sekadar tampilan portal yang modern, tetapi keberanian membereskan data yang saling bertabrakan lewat triangulasi dan mengotomatiskan pekerjaan administratif yang berulang seperti surat-menyurat dan rekap SPMB.
+      </p>
+    </article>
+
+    <footer class="portfolio-footer">
+      <div class="footer-credit">
+        <h4>@aufapai • Aufa R Hadibrata</h4>
+        <p>Lead Developer — Phelas v3 Unified (SMP PGRI 12 Kota Bogor)</p>
+      </div>
+      <div class="footer-links">
+        <a class="footer-link" href="https://phelas-git-v3-unified-phelas-aufa-rafii-hadibratas-projects.vercel.app/" target="_blank" rel="noopener">Portal Publik ↗</a>
+        <a class="footer-link" href="https://phelas-git-v3-unified-phelas-aufa-rafii-hadibratas-projects.vercel.app/admin.html" target="_blank" rel="noopener">admin.html ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    function switchGallery(group, imgSrc, captionText, btn) {
+      const img = document.getElementById(group + '-preview');
+      const cap = document.getElementById(group + '-caption');
+      if (img) img.src = imgSrc;
+      if (cap) cap.textContent = captionText;
+      const wrap = btn.closest('.theme-tabs');
+      if (wrap) {
+        wrap.querySelectorAll('.theme-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>

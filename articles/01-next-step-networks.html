@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Catatan keterlibatan saya sebagai ERP & Business Consultant di Next Step Networks: menjembatani sistem operasional, proses bisnis, dan eksekusi brand digital." />
+  <title>Membangun Sistem dan Brand Digital Bersama Next Step Networks — @aufapai</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0e1420;
+      --surface-2: #141c2c;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --amber: #f59e0b;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.75;
+      padding: 36px 18px 80px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .author-chip {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .author-chip strong { color: var(--text); }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      margin-bottom: 36px;
+    }
+
+    .hero-media {
+      background: #05070c;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-media img, .media-stage img, .media-stage video {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-body { padding: 32px 34px; }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      color: #cbd5e1;
+      font-size: 17px;
+      margin-bottom: 22px;
+    }
+
+    .tech-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tech-pill {
+      padding: 6px 13px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      color: #070a10;
+      background: #38bdf8;
+    }
+
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px;
+      margin-bottom: 28px;
+    }
+
+    .article-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 28px 0 12px;
+      color: #f8fafc;
+    }
+    .article-card h2:first-child { margin-top: 0; }
+
+    .article-card p {
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .article-card ul {
+      margin: 12px 0 18px 22px;
+      color: #cbd5e1;
+    }
+    .article-card li { margin-bottom: 8px; }
+
+    .media-stage {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 24px 0 14px;
+    }
+
+    .media-caption {
+      padding: 12px 18px;
+      background: rgba(14, 20, 32, 0.92);
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .theme-btn {
+      cursor: pointer;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .theme-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .portfolio-footer {
+      margin-top: 36px;
+      padding: 26px 32px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(245, 158, 11, 0.08));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-credit h4 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .footer-credit p { font-size: 13.5px; color: var(--muted); }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .footer-link {
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="meta-bar">
+      <div class="badge"><span class="badge-dot"></span> TEAM &amp; SYSTEMS • NEXT STEP NETWORKS</div>
+      <div class="author-chip"><strong>@aufapai</strong> • Aufa R Hadibrata</div>
+    </div>
+
+    <header class="hero">
+      <div class="hero-media">
+        <img src="/media/articles/nextstep/nextstep-hero.webp" alt="Next Step Networks — Next-Gen Consulting &amp; ERP | Creative Social Media Agency" />
+      </div>
+      <div class="hero-body">
+        <h1>Di Balik <span class="gradient-text">Next Step Networks</span>: Kenapa Masalah Marketing Sering Berawal dari Sistem yang Terpecah</h1>
+        <p class="lead">
+          Banyak bisnis datang mencari solusi konten atau kampanye digital, padahal kebocoran terbesarnya terjadi di operasional belakang layar. Di Next Step Networks, saya berada di sisi sistem—memastikan strategi brand dan alur ERP/operasional berjalan dalam satu napas.
+        </p>
+        <div class="tech-pills">
+          <span class="tech-pill">SYS-01 • ERP &amp; Business Consultant</span>
+          <span class="tech-pill">Process Blueprint</span>
+          <span class="tech-pill">Creative Brand Scaling</span>
+          <span class="tech-pill">Mon–Fri Sprint Cadence</span>
+        </div>
+        <a class="btn-link" href="https://www.nextstepnetworks.biz.id/" target="_blank" rel="noopener">
+          Kunjungi Next Step Networks ↗
+        </a>
+      </div>
+    </header>
+
+    <article class="article-card">
+      <h2>Akar Masalah: Konten Ramai, Operasional Belum Siap</h2>
+      <p>
+        Di halaman utama <a href="https://www.nextstepnetworks.biz.id/" target="_blank" rel="noopener" style="color:#7dd3fc;">Next Step Networks</a> (inisiatif di bawah Arzee Media Ventures), masalah klien dirangkum dengan lugas dalam tiga gejala utama: brand yang stagnan, konten yang ramai tetapi minim konversi, serta operasional dan sistem kerja yang masih terpecah.
+      </p>
+      <p>
+        Ketika kondisi itu dibiarkan, aktivitas marketing justru sering memperbesar gesekan operasional. Lead masuk lewat WhatsApp atau media sosial, tetapi tidak ada alur tindak lanjut yang rapi, jadwal tim bentrok, atau data pelanggan tersebar di chat pribadi.
+      </p>
+
+      <h2>Tiga Pilar Layanan &amp; Peran Saya di The Crew</h2>
+      <p>
+        Untuk menjawab celah antara strategi brand dan eksekusi lapangan, tim kami bekerja dalam tiga pilar layanan terintegrasi: <strong>ERP &amp; Business Process Consulting</strong> (menghasilkan <em>System Blueprint</em>), <strong>Creative Social Media &amp; Campaigns</strong> (<em>Monthly Campaign Run</em>), dan <strong>Digital Transformation &amp; Presence</strong> (<em>Brand Core Bible</em>).
+      </p>
+      <p>
+        Dalam struktur roster eksekusi tim (<em>The Crew</em>), saya memegang peran <strong>SYS-01 — ERP &amp; Business Consultant</strong> bersama rekan tim lintas fungsi di sisi strategi brand (Rizky Putra / Oki), desain visual (Deo Pratama), dan produksi video/motion (Faried Ikhwan), dengan ritme kerja sprint Senin–Jumat.
+      </p>
+
+      <div class="media-stage">
+        <img id="nsn-preview" src="/media/articles/nextstep/nextstep-services.webp" alt="Next Step Networks Services &amp; Features" />
+        <div class="media-caption">
+          <span id="nsn-caption">Layanan Unggulan Terintegrasi — ERP Consulting, Social Media, &amp; Digital Transformation</span>
+          <span>Live Web Capture • WebP</span>
+        </div>
+      </div>
+
+      <div class="theme-tabs">
+        <button class="theme-btn active" onclick="switchGallery('nsn', '/media/articles/nextstep/nextstep-services.webp', 'Layanan Unggulan Terintegrasi — ERP Consulting, Social Media, & Digital Transformation', this)">
+          Layanan &amp; Pilar
+        </button>
+        <button class="theme-btn" onclick="switchGallery('nsn', '/media/articles/nextstep/nextstep-projects.webp', 'Portofolio Klien — Sambelin Aja, LaRe’s Music Studio, dan UBE Umrah', this)">
+          Portofolio Klien
+        </button>
+        <button class="theme-btn" onclick="switchGallery('nsn', '/media/articles/nextstep/nextstep-crew.webp', 'The Crew (Roster Eksekusi) — SYS-01, STR-02, VIS-03, MOT-04', this)">
+          Roster The Crew
+        </button>
+      </div>
+
+      <h2>Bukti di Lapangan: Dari F&amp;B hingga Sistem Sekolah</h2>
+      <p>
+        Pendekatan gabungan sistem dan brand ini terlihat di beberapa portofolio klien yang ditangani tim:
+      </p>
+      <ul>
+        <li><strong>Sambelin Aja (F&amp;B):</strong> Pembenahan identitas visual dan strategi konten yang mendorong jangkauan dari 200 menjadi 12.000+ views per minggu.</li>
+        <li><strong>LaRe’s Music Studio (Edu-Tech / School System):</strong> Pengembangan sistem penjadwalan anti-bentrok dan otomasi pendaftaran (SPMB), sejalan dengan pertumbuhan murid dari sekitar 30 menjadi 175+ murid dalam 18 bulan.</li>
+        <li><strong>UBE — Umrah Bareng Exclusive:</strong> Penataan funnel digital untuk segmen Gen-Z yang terhubung langsung ke alur WhatsApp KYC.</li>
+      </ul>
+
+      <h2>Walkthrough Website Next Step Networks</h2>
+      <p>
+        Rekaman layar di bawah ini memperlihatkan keseluruhan alur halaman dari bagian hero, diagnosa masalah, pilar layanan, portofolio klien, hingga interaksi pada roster <em>The Crew</em>.
+      </p>
+
+      <div class="media-stage">
+        <video controls preload="metadata" poster="/media/articles/nextstep/nextstep-hero.webp">
+          <source src="/media/articles/nextstep/nextstep-recording.mp4" type="video/mp4" />
+          Browser Anda tidak mendukung tag video.
+        </video>
+        <div class="media-caption">
+          <span>Screen Recording — Navigasi &amp; Fitur Next Step Networks</span>
+          <span>Live Capture</span>
+        </div>
+      </div>
+
+      <h2>Refleksi</h2>
+      <p>
+        Bekerja di persimpangan antara konsultasi proses dan agensi kreatif membuat saya makin yakin bahwa teknologi atau kampanye pemasaran tidak bisa berdiri sendiri. Ketika alur data dan SOP di belakang layar sudah beres, setiap upaya pemasaran punya pijakan yang jauh lebih kuat untuk bertumbuh.
+      </p>
+    </article>
+
+    <footer class="portfolio-footer">
+      <div class="footer-credit">
+        <h4>@aufapai • Aufa R Hadibrata</h4>
+        <p>SYS-01 ERP &amp; Business Consultant — Next Step Networks</p>
+      </div>
+      <div class="footer-links">
+        <a class="footer-link" href="https://www.nextstepnetworks.biz.id/" target="_blank" rel="noopener">nextstepnetworks.biz.id ↗</a>
+        <a class="footer-link" href="https://instagram.com/aufapai" target="_blank" rel="noopener">Instagram @aufapai</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    function switchGallery(group, imgSrc, captionText, btn) {
+      const img = document.getElementById(group + '-preview');
+      const cap = document.getElementById(group + '-caption');
+      if (img) img.src = imgSrc;
+      if (cap) cap.textContent = captionText;
+      const wrap = btn.closest('.theme-tabs');
+      if (wrap) {
+        wrap.querySelectorAll('.theme-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>

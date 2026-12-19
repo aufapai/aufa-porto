@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Catatan teknis dan desain di balik Airport Departure Board V2 dan IndoRail PIDS Station Clock untuk Wallpaper Engine: memindahkan informasi publik ke desktop tanpa beban GPU." />
+  <title>2026 Recap: Aviation &amp; Transit Clock Displays — @aufapai</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0e1420;
+      --surface-2: #141c2c;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(239, 68, 68, 0.10), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+      padding: 36px 18px 80px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* Top Meta Bar */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
+    }
+
+    .author-chip {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .author-chip strong { color: var(--text); }
+
+    /* Hero Section */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      margin-bottom: 42px;
+    }
+
+    .hero-media {
+      position: relative;
+      background: #05070c;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-body {
+      padding: 32px 34px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 42px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.6px;
+      margin-bottom: 14px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #fbbf24, #f87171);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      color: #cbd5e1;
+      font-size: 16.5px;
+      max-width: 840px;
+      margin-bottom: 22px;
+    }
+
+    .tech-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tech-pill {
+      padding: 6px 13px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    /* Project Showcase & Reflection Sections */
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      margin-bottom: 36px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.42);
+    }
+
+    .project-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .project-num {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .accent-amber { color: #fbbf24; }
+    .accent-red { color: #f87171; }
+    .accent-cyan { color: #38bdf8; }
+
+    .project-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .btn-workshop {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      color: #070a10;
+      background: #fbbf24;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-workshop.red {
+      background: #f87171;
+    }
+
+    .btn-workshop:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+    }
+
+    .project-desc {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      font-size: 15.8px;
+    }
+
+    /* Interactive Gallery */
+    .gallery-stage {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .gallery-stage img, .gallery-stage video {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 620px;
+      object-fit: contain;
+      background: #05070c;
+      transition: opacity 0.22s ease;
+    }
+
+    .gallery-caption {
+      padding: 12px 18px;
+      background: rgba(14, 20, 32, 0.92);
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .theme-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+    }
+
+    .theme-btn.active {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+
+    .theme-btn.active.red-ring {
+      border-color: #f87171;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .feature-box h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+
+    .feature-box p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .essay-block p {
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      font-size: 15.8px;
+    }
+    .essay-block p:last-child { margin-bottom: 0; }
+
+    /* Footer Credit */
+    .portfolio-footer {
+      margin-top: 44px;
+      padding: 28px 32px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-credit h4 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .footer-credit p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-link {
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .footer-link:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Top Meta -->
+    <div class="meta-bar">
+      <div class="badge"><span class="badge-dot"></span> 2026 RECAP • WALLPAPER ENGINE CASE STUDY</div>
+      <div class="author-chip"><strong>@aufapai</strong> • by Aufa R Hadibrata</div>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div class="hero-media">
+        <img src="/media/wallpaper-engine/images/Hero_Banner_2026_Recap.webp" alt="2026 Recap — Aviation and Transit Interactive Clock Displays" />
+      </div>
+      <div class="hero-body">
+        <h1>2026 Recap: Memindahkan <span class="gradient-text">Papan Informasi Publik</span> ke Desktop Tanpa Membebani Mesin</h1>
+        <p class="lead">
+          Sebagian besar live wallpaper gagal di satu hal sederhana: terlihat menarik di screenshot, tetapi memakan resource GPU saat dipakai kerja seharian. Di dua eksperimen Wallpaper Engine ini, saya mengadaptasi sistem informasi bandara dan stasiun KRL menjadi jam desktop real-time yang ringan, terbaca jelas, dan bebas efek 3D berat.
+        </p>
+        <div class="tech-pills">
+          <span class="tech-pill">Pure HTML5</span>
+          <span class="tech-pill">CSS3 Hardware-Safe</span>
+          <span class="tech-pill">Vanilla JavaScript</span>
+          <span class="tech-pill">Zero GPU Overhead</span>
+          <span class="tech-pill">Wallpaper Engine CEF</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECT 01: AVIATION -->
+    <section class="project-card" id="airport-v2">
+      <div class="project-header">
+        <div>
+          <div class="project-num accent-amber">01 // AVIATION DISPLAY • STEAM ID 3826096404</div>
+          <h2 class="project-title">Airport Departure Board (Minimal Dark UI) V2</h2>
+        </div>
+        <a class="btn-workshop" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3826096404" target="_blank" rel="noopener">
+          Buka di Steam Workshop ↗
+        </a>
+      </div>
+
+      <p class="project-desc">
+        Papan keberangkatan bandara mekanis seperti <strong>Solari Split-Flap</strong> dirancang untuk satu tujuan: menyampaikan banyak informasi waktu dan status secara cepat tanpa membuat mata lelah. Di versi V2 ini, pendekatan tersebut diterjemahkan ke dalam Minimal Dark UI dengan animasi flip per karakter, World Clock berbasis offset GMT nyata, serta panel telemetri sistem yang tetap rapi sebagai latar kerja.
+      </p>
+
+      <div class="gallery-stage">
+        <img id="airport-preview" src="/media/wallpaper-engine/images/airport_v2_amber.webp" alt="Airport Departure Board V2 Preview" />
+        <div class="gallery-caption">
+          <span id="airport-caption">Solari Amber (Classic) — 6 Baris World Clock &amp; System Telemetry</span>
+          <span>1920×1080 • WebP Optimized</span>
+        </div>
+      </div>
+
+      <div class="theme-tabs" data-target="airport">
+        <button class="theme-btn active" onclick="switchGallery('airport', '/media/wallpaper-engine/images/airport_v2_amber.webp', 'Solari Amber (Classic) — 6 Baris World Clock & System Telemetry', this)">
+          <span class="swatch" style="background:#f59e0b"></span> Solari Amber
+        </button>
+        <button class="theme-btn" onclick="switchGallery('airport', '/media/wallpaper-engine/images/airport_v2_cyan.webp', 'Terminal Cyan — Atmosfer Dusk Runway View', this)">
+          <span class="swatch" style="background:#38bdf8"></span> Terminal Cyan
+        </button>
+        <button class="theme-btn" onclick="switchGallery('airport', '/media/wallpaper-engine/images/airport_v2_green.webp', 'ATC Radar Green — Dark Industrial Matte', this)">
+          <span class="swatch" style="background:#22c55e"></span> ATC Radar Green
+        </button>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-box">
+          <h3>1–7 Baris Dinamis</h3>
+          <p>Baris utama berfungsi sebagai jam kerja utama, sedangkan baris 2–7 menampilkan jadwal dan zona waktu dunia (CGK, SIN, HND, DXB, LHR, FRA, JFK).</p>
+        </div>
+        <div class="feature-box">
+          <h3>System Telemetry Panel</h3>
+          <p>Indikator CPU Load, GPU Load, Memory, Core Temp, serta Radar Telemetry Uplink yang menjaga konteks ruang kendali tetap fungsional.</p>
+        </div>
+        <div class="feature-box">
+          <h3>18 Atmosfer Dinamis</h3>
+          <p>Mendukung mode Auto 24h Cycle yang menggeser nuansa tarmac atau lounge secara bertahap dari fajar hingga malam hari.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECT 02: TRANSIT -->
+    <section class="project-card" id="indorail-pids">
+      <div class="project-header">
+        <div>
+          <div class="project-num accent-red">02 // TRANSIT PIDS • STEAM ID 3826915513</div>
+          <h2 class="project-title">IndoRail PIDS Station Clock (KRL Commuter Line)</h2>
+        </div>
+        <a class="btn-workshop red" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3826915513" target="_blank" rel="noopener">
+          Buka di Steam Workshop ↗
+        </a>
+      </div>
+
+      <p class="project-desc">
+        Kalau papan bandara terasa global, <strong>PIDS (Passenger Information Display System)</strong> peron KRL Commuter Line justru punya kedekatan lokal yang kuat. Proyek ini mengadaptasi layar LED Matrix stasiun menjadi jam desktop real-time—lengkap dengan simulasi siklus kedatangan kereta dan running text stasiun yang bisa disesuaikan sendiri.
+      </p>
+
+      <div class="gallery-stage">
+        <img id="indorail-preview" src="/media/wallpaper-engine/images/indorail_red.webp" alt="IndoRail PIDS Station Clock Preview" />
+        <div class="gallery-caption">
+          <span id="indorail-caption">Ruby Red (Merah KRL Klasik) — Tujuan Bogor SF 12 • Jalur 3</span>
+          <span>1920×1080 • WebP Optimized</span>
+        </div>
+      </div>
+
+      <div class="theme-tabs" data-target="indorail">
+        <button class="theme-btn active red-ring" onclick="switchGallery('indorail', '/media/wallpaper-engine/images/indorail_red.webp', 'Ruby Red (Merah KRL Klasik) — Tujuan Bogor SF 12 • Jalur 3', this)">
+          <span class="swatch" style="background:#ef4444"></span> Ruby Red
+        </button>
+        <button class="theme-btn red-ring" onclick="switchGallery('indorail', '/media/wallpaper-engine/images/indorail_amber.webp', 'Amber Gold — Tujuan Jakarta Kota SF 12 • Jalur 1', this)">
+          <span class="swatch" style="background:#f59e0b"></span> Amber Gold
+        </button>
+        <button class="theme-btn red-ring" onclick="switchGallery('indorail', '/media/wallpaper-engine/images/indorail_green.webp', 'Signal Green — Tujuan Bekasi SF 10 • Jalur 5', this)">
+          <span class="swatch" style="background:#22c55e"></span> Signal Green
+        </button>
+        <button class="theme-btn red-ring" onclick="switchGallery('indorail', '/media/wallpaper-engine/images/indorail_cyan.webp', 'Metropolis Cyan — Tujuan Cikarang SF 12 • Jalur 2', this)">
+          <span class="swatch" style="background:#38bdf8"></span> Metropolis Cyan
+        </button>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-box">
+          <h3>Simulasi Kedatangan KRL</h3>
+          <p>Siklus status otomatis yang mengalir realistis: KRL Berikutnya → Masuk Jalur → Pintu Dibuka → Persiapan Berangkat.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Running Text &amp; Beacon LED</h3>
+          <p>Teks berjalan khas peron stasiun yang dapat dikustomisasi, ditemani indikator lampu sinyal kedatangan.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Anti-Crash CEF 2D</h3>
+          <p>Menghindari efek blur 3D berat agar tetap stabil dan aman dari error STATUS_ILLEGAL_INSTRUCTION di prosesor modern.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO PREVIEW & TECHNICAL TRADE-OFF -->
+    <section class="project-card">
+      <div class="project-header">
+        <div>
+          <div class="project-num accent-cyan">03 // ENGINEERING TRADE-OFF</div>
+          <h2 class="project-title">Kenapa Memilih Pure HTML5/JS Dibandingkan Engine 3D?</h2>
+        </div>
+      </div>
+
+      <div class="essay-block">
+        <p>
+          Dalam pengembangan wallpaper interaktif, godaan terbesar adalah menumpuk shader, partikel, dan efek blur berlapis. Hasilnya memang tampak dramatis di video promosi, tetapi sering membuat kipas laptop berisik bahkan saat pengguna hanya membuka editor teks atau spreadsheet.
+        </p>
+        <p>
+          Keputusan memakai HTML5, CSS3 hardware-safe, dan Vanilla JavaScript murni adalah trade-off yang disengaja. Saya menukar efek visual 3D yang kompleks demi stabilitas jangka panjang: konsumsi resource nyaris nol, respons real-time yang presisi, dan struktur kode yang mudah dirawat atau dikembangkan ulang.
+        </p>
+      </div>
+
+      <div class="gallery-stage" style="margin-top: 22px; margin-bottom: 14px;">
+        <video id="video-showcase" controls preload="metadata" poster="/media/wallpaper-engine/images/Hero_Banner_2026_Recap.webp">
+          <source id="video-source" src="/media/wallpaper-engine/videos/Airport_Board_V2_Demo_16x9.mp4" type="video/mp4" />
+          Browser Anda tidak mendukung tag video.
+        </video>
+        <div class="gallery-caption">
+          <span id="video-caption">Airport Departure Board V2 — 16:9 Live Motion Demo</span>
+          <span>60 FPS • Low Overhead</span>
+        </div>
+      </div>
+
+      <div class="theme-tabs" data-target="video" style="margin-bottom: 0;">
+        <button class="theme-btn active" onclick="switchVideo('/media/wallpaper-engine/videos/Airport_Board_V2_Demo_16x9.mp4', 'Airport Departure Board V2 — 16:9 Live Motion Demo', '/media/wallpaper-engine/images/airport_v2_amber.webp', this)">
+          Airport V2 Demo
+        </button>
+        <button class="theme-btn" onclick="switchVideo('/media/wallpaper-engine/videos/IndoRail_PIDS_Demo_16x9.mp4', 'IndoRail PIDS Station Clock — 16:9 Live Motion Demo', '/media/wallpaper-engine/images/indorail_red.webp', this)">
+          IndoRail PIDS Demo
+        </button>
+        <button class="theme-btn" onclick="switchVideo('/media/wallpaper-engine/videos/LinkedIn_Showcase_16x9.mp4', 'LinkedIn 16:9 Full Showcase — Aviation & Transit', '/media/wallpaper-engine/images/Hero_Banner_2026_Recap.webp', this)">
+          Full Showcase (16:9)
+        </button>
+        <button class="theme-btn" onclick="switchVideo('/media/wallpaper-engine/videos/Instagram_Highlight_9x16.mp4', 'Instagram Highlight (9:16) — Vertical Reel Showcase', '/media/wallpaper-engine/images/Hero_Banner_2026_Recap.webp', this)">
+          Instagram Reel (9:16)
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer Credit -->
+    <footer class="portfolio-footer">
+      <div class="footer-credit">
+        <h4>@aufapai • by Aufa R Hadibrata</h4>
+        <p>2026 Recap — Wallpaper Engine Interactive UI Showcase</p>
+      </div>
+      <div class="footer-links">
+        <a class="footer-link" href="https://instagram.com/aufapai" target="_blank" rel="noopener">Instagram @aufapai</a>
+        <a class="footer-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3826096404" target="_blank" rel="noopener">Airport V2 (3826096404)</a>
+        <a class="footer-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3826915513" target="_blank" rel="noopener">IndoRail PIDS (3826915513)</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    function switchGallery(group, imgSrc, captionText, btn) {
+      const img = document.getElementById(group + '-preview');
+      const cap = document.getElementById(group + '-caption');
+      if (img) img.src = imgSrc;
+      if (cap) cap.textContent = captionText;
+
+      const wrap = btn.closest('.theme-tabs');
+      if (wrap) {
+        wrap.querySelectorAll('.theme-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+
+    function switchVideo(videoSrc, captionText, posterSrc, btn) {
+      const video = document.getElementById('video-showcase');
+      const source = document.getElementById('video-source');
+      const cap = document.getElementById('video-caption');
+      if (video && source) {
+        video.pause();
+        source.src = videoSrc;
+        if (posterSrc) video.poster = posterSrc;
+        video.load();
+      }
+      if (cap) cap.textContent = captionText;
+
+      const wrap = btn.closest('.theme-tabs');
+      if (wrap) {
+        wrap.querySelectorAll('.theme-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
