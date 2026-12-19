@@ -76,11 +76,13 @@ const SCHEMA_STATEMENTS = [
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
     email TEXT NOT NULL,
+    phone TEXT NOT NULL DEFAULT '',
     subject TEXT NOT NULL DEFAULT '',
     message TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'unread' CHECK (status IN ('unread', 'read', 'replied')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+  `ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT ''`,
   `CREATE INDEX IF NOT EXISTS idx_messages_created ON contact_messages(created_at DESC)`,
   `CREATE TABLE IF NOT EXISTS traffic_events (
     id BIGSERIAL PRIMARY KEY,

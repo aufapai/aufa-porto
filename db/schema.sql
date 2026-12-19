@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   id SERIAL PRIMARY KEY,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
+  phone TEXT NOT NULL DEFAULT '',
   subject TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'unread' CHECK (status IN ('unread', 'read', 'replied')),
