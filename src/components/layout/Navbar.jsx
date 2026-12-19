@@ -5,7 +5,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 
 const DEFAULT_WORK_PROGRAMS = [
-  { id: 'business', label: 'Business & Systems', path: '/business', desc: 'Workflow, SPMB & ERP' },
+  { id: 'business', label: 'Projects & Systems', path: '/projects', desc: 'Workflow, SPMB, AI & ERP' },
   { id: 'graphic-design', label: 'Graphic Design & Brand', path: '/graphic-design', desc: 'Visual identity & menus' },
   { id: 'digital-marketing', label: 'Digital Marketing', path: '/digital-marketing', desc: 'Meta Ads & organic growth' },
   { id: 'ui-ux', label: 'UI/UX & Web Apps', path: '/ui-ux', desc: 'PWA & enterprise interfaces' },
@@ -110,14 +110,14 @@ const Navbar = () => {
                 Desktop
               </Link>
               <Link
-                to="/business"
+                to="/projects"
                 className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${
-                  isActive('/business')
+                  isActive('/projects') || isActive('/business')
                     ? 'bg-white/25 text-white border border-white/50 shadow-inner'
                     : 'text-white/90 hover:bg-white/15'
                 }`}
               >
-                Portfolio
+                Projects
               </Link>
               <Link
                 to="/about"

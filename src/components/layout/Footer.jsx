@@ -23,8 +23,8 @@ const Footer = () => {
           <Link to="/about" className="text-muted hover:text-accent transition-colors">
             About &amp; CV
           </Link>
-          <Link to="/business" className="text-muted hover:text-accent transition-colors">
-            Portfolio
+          <Link to="/projects" className="text-muted hover:text-accent transition-colors">
+            Projects
           </Link>
           <Link to="/blog" className="text-muted hover:text-accent transition-colors">
             Blog

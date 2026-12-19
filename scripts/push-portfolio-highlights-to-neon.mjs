@@ -145,6 +145,7 @@ const HIGHLIGHTS = [
 ];
 
 async function main() {
+  const pendingMedia = [];
   const sql = getSql();
   await ensureDatabaseReady(sql);
 
@@ -190,6 +191,56 @@ async function main() {
     console.log(`Highlight [${rows[0].id}] ${rows[0].slug}`);
   }
   console.log('All 5 portfolio highlights pushed to Neon Postgres!');
+
+  // Register all WebP images and MP4 videos in media_assets so they appear in Admin Media Library
+  const mediaRoots = [
+    'public/media/articles',
+    'public/media/wallpaper-engine/images',
+    'public/media/wallpaper-engine/videos',
+    'public/media/instagram-carousel',
+  ];
+  const MIME_MAP = {
+    '.webp': 'image/webp',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.mp4': 'video/mp4',
+  };
+
+  let mediaCount = 0;
+  for (const root of mediaRoots) {
+    const absRoot = path.resolve(root);
+    if (!fs.existsSync(absRoot)) continue;
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else {
+          const ext = path.extname(entry.name).toLowerCase();
+          const mime = MIME_MAP[ext];
+          if (!mime) continue;
+          const relFromPublic = '/' + path.relative(path.resolve('public'), full).replace(/\\/g, '/');
+          const pathname = relFromPublic.replace(/^\/+/, '');
+          const sizeBytes = fs.statSync(full).size;
+          mediaCount++;
+          pendingMedia.push({ url: relFromPublic, pathname, mime, sizeBytes });
+        }
+      }
+    };
+    walk(absRoot);
+  }
+
+  for (const m of pendingMedia) {
+    const existing = await sql`SELECT id FROM media_assets WHERE url = ${m.url} LIMIT 1`;
+    if (existing.length === 0) {
+      await sql`
+        INSERT INTO media_assets (url, pathname, mime_type, size_bytes)
+        VALUES (${m.url}, ${m.pathname}, ${m.mime}, ${m.sizeBytes})
+      `;
+    }
+  }
+  console.log(`Synced ${mediaCount} media files into Neon media_assets!`);
 }
 
 main().catch((err) => {
